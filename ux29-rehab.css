@@ -1,0 +1,20 @@
+/* UX29: A4 page viewport, deliberately isolated from native print CSS */
+.ux29-page{position:fixed;inset:0;z-index:2147483600;background:#f5f8fb;color:#132438;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
+.ux29-shell{height:100%;height:100dvh;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));gap:8px;box-sizing:border-box}
+.ux29-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ux29-top h2{margin:0;font-size:18px}
+.ux29-top .btn{flex-shrink:0}
+.ux29-hint{font-size:12px;background:#fff5dd;border:1px solid #eccb80;border-radius:8px;padding:6px}
+.ux29-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-x pan-y;background:#e6ebf1;text-align:center;border:1px solid #cbd5df;border-radius:10px;padding:8px;box-sizing:border-box}
+.ux29-scroll img{width:100%;max-width:none;height:auto;display:block;margin:0 auto;object-fit:contain;box-shadow:0 2px 10px #0002;background:white}
+.ux29-scroll img[hidden],.ux29-scroll p[hidden],.ux29-actions [hidden]{display:none!important}
+.ux29-scroll #ux29Empty{font-size:15px;color:#506174;margin:30px 0}
+.ux29-tools{display:flex;justify-content:center;align-items:center;gap:14px}
+.ux29-tools .btn{min-width:52px;min-height:38px}
+.ux29-tools span{min-width:46px;text-align:center;font-size:13px}
+.ux29-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.ux29-actions .btn{min-height:43px}
+#ux29Status{font-size:12px;line-height:1.5;margin:0;min-height:20px}
+#ux29Status[data-kind="error"]{color:#a32222;font-weight:700}
+#ux29Status[data-kind="ok"]{color:#14754e}
+.ux29-open{white-space:normal}
