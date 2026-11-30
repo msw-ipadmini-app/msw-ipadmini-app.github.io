@@ -17,7 +17,7 @@ const dayNum=x=>Math.floor(Date.parse(x+'T00:00:00Z')/86400000);
 const isDay=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(dayNum(x))&&new Date(dayNum(x)*86400000).toISOString().slice(0,10)===x;
 const fmt=x=>x.replaceAll('-','.');
 const active=()=>Boolean(db&&key&&state&&!document.hidden&&!resetInProgress);
-let shown=false,serial=0,records=[],date='',factor=1,fitFactor=1,pinch=null,oldOverflow='',busy=false,queue=Promise.resolve(),lastCleanupDay='',lastCleanupKey=null;
+let shown=false,serial=0,records=[],date='',factor=1,fitFactor=1,pinch=null,oldOverflow='',busy=false,queue=Promise.resolve(),lastCleanupDay='',lastCleanupKey=null,printTicket=0;
 function sequence(f){const next=queue.then(f);queue=next.catch(()=>{});return next;}
 function keep(items,asOf){
  const t=dayNum(asOf);
@@ -117,10 +117,17 @@ if(typeof beforeLock==='function')window.renderLock=function(...args){close();re
 document.addEventListener('visibilitychange',()=>{if(document.hidden)close();},true);
 window.addEventListener('pagehide',close,true);
 function notice(msg,isError=false){const n=el('ux30Message');if(n){n.textContent=msg;n.classList.toggle('ux30-error',isError)}}
+// Keep print CSS throughout Safari's preview. Its afterprint event may be early.
+// Remove print-only presentation only on actual UX30 navigation/close/lock.
+function resetPrintPresentation(){
+ printTicket++;
+ document.body.classList.remove('ux30-printing');
+ el('ux30PageRule')?.remove();
+}
 function close(){
  const existed=shown;
  shown=false;serial++;records=[];date='';pinch=null;
- el('ux30Panel')?.remove();document.body.classList.remove('ux30-printing');el('ux30PageRule')?.remove();
+ el('ux30Panel')?.remove();resetPrintPresentation();
  if(existed)document.body.style.overflow=oldOverflow;
 }
 async function showList(){
@@ -138,7 +145,7 @@ async function showList(){
  '<p id="ux30Message" role="status" aria-live="polite"></p></div>';
  document.body.appendChild(section);
  el('ux30Close').onclick=close;
- el('ux30Back').onclick=()=>{date='';el('ux30Viewer').hidden=true;el('ux30List').hidden=false;};
+ el('ux30Back').onclick=()=>{resetPrintPresentation();date='';el('ux30Viewer').hidden=true;el('ux30List').hidden=false;};
  el('ux30Save').onclick=()=>void saveToday();
  el('ux30Plus').onclick=()=>zoomTo(factor*1.5);
  el('ux30Minus').onclick=()=>zoomTo(factor/1.5);
@@ -230,12 +237,26 @@ function fit(){
  zoomTo(fitFactor);v.scrollLeft=0;v.scrollTop=0;
 }
 function printSheet(){
- if(!shown||!date||!active())return;
- const style=document.createElement('style');style.id='ux30PageRule';
- style.textContent='@page{size:A4 landscape;margin:4mm;}';
- el('ux30PageRule')?.remove();document.head.appendChild(style);document.body.classList.add('ux30-printing');
- const clear=()=>{document.body.classList.remove('ux30-printing');el('ux30PageRule')?.remove();window.removeEventListener('afterprint',clear);};
- window.addEventListener('afterprint',clear);
- setTimeout(()=>{if(shown&&active())window.print();else clear();},80);
+ if(!shown||!date||!active()||!el('ux30Paper')?.querySelector('tbody tr'))return;
+ const requestedDay=date,ticket=++printTicket;
+ if(!el('ux30PageRule')){
+  const style=document.createElement('style');style.id='ux30PageRule';
+  style.textContent='@page{size:A4 landscape;margin:4mm;}';
+  document.head.appendChild(style);
+ }
+ document.body.classList.add('ux30-printing');
+ // iPad Safari: allow 2 paints + a short settle before capturing the print layout.
+ // Do NOT reset styles on afterprint; Safari may dispatch it while the preview
+ // is still capturing, leaving a blank page. CSS is reset on back/close/lock.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{
+  if(ticket!==printTicket||!shown||date!==requestedDay||!active())return;
+  try{
+   void el('ux30Paper').offsetWidth; // ensure current sheet layout is calculated
+   window.print();
+  }catch(e){
+   resetPrintPresentation();
+   if(shown)notice('印刷画面を開けませんでした。もう一度お試しください。',true);
+  }
+ },240)));
 }
 })();
