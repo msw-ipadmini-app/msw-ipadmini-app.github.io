@@ -52,13 +52,26 @@ function ensureButton(){
  const hero=document.querySelector('#main .hero');
  const anchor=byId('ux27OpenDaily');
  if(!hero||!anchor||!hero.contains(anchor))return;
- if(!byId('ux29Open')){
-  const b=document.createElement('button');
+ let b=byId('ux29Open');
+ if(!b){
+  b=document.createElement('button');
   b.type='button';b.className='btn secondary ux29-open';b.id='ux29Open';
   b.textContent='回診情報';
   anchor.insertAdjacentElement('afterend',b);
   b.addEventListener('click',()=>{void openPage();});
  }
+ // UX31-FIX: Keep both existing actions in one non-wrapping group on iPad mini.
+ // Moving their actual DOM nodes preserves the already-bound click handlers.
+ let group=byId('ux29MemoActions');
+ if(!group){
+  group=document.createElement('div');group.id='ux29MemoActions';
+  group.className='ux29-memo-actions';
+  group.setAttribute('role','group');
+  group.setAttribute('aria-label','回診メモ一覧と回診情報');
+  hero.insertBefore(group,anchor);
+ }
+ if(anchor.parentElement!==group)group.appendChild(anchor);
+ if(b.parentElement!==group)group.appendChild(b);
  void refreshButton();
 }
 const originalRender=window.renderPatients;

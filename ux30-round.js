@@ -96,12 +96,17 @@ function capture(){
 function ensureButton(){
  if(!active())return;
  const hero=document.querySelector('#main .hero');
- if(!hero||hero.querySelector('#ux30Open'))return;
+ if(!hero||el('ux30Open'))return;
  const b=document.createElement('button');b.id='ux30Open';b.type='button';b.className='btn secondary';
  b.textContent='📋 ラウンド確定一覧';
- const anchor=el('ux29Open')||el('ux27OpenDaily');
- if(anchor&&hero.contains(anchor))anchor.insertAdjacentElement('afterend',b);
- else hero.insertBefore(b,hero.querySelector('#newP')||null);
+ // UX31: Group round snapshots directly after the existing furigana batch button.
+ const kana=el('kana02OpenBatch'),actions=el('kana02PatientActions');
+ if(kana&&actions&&actions.contains(kana))kana.insertAdjacentElement('afterend',b);
+ else { // Safe fallback if the separate kana actions area is unavailable.
+  const anchor=el('ux29Open')||el('ux27OpenDaily');
+  if(anchor&&hero.contains(anchor))anchor.insertAdjacentElement('afterend',b);
+  else hero.appendChild(b);
+ }
  b.onclick=()=>void showList();
  void prune();
 }
