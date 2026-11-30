@@ -28,7 +28,8 @@
  body.ux30-printing #ux30Viewer{display:block!important;min-height:0!important}
  body.ux30-printing #ux30Viewer>*:not(#ux30Viewport){display:none!important}
  body.ux30-printing #ux30Viewport{display:block!important;width:289mm!important;height:202mm!important;overflow:visible!important;background:white!important;border:0!important}
- body.ux30-printing #ux30Stage{width:1600px!important;height:1131px!important}
- body.ux30-printing #ux30Paper{transform:scale(.667)!important;box-shadow:none!important}
+ /* Printing: stage box must be the SCALED size. Otherwise iPad Safari can paginate or clip the unscaled 1600px content at the right edge. */
+ body.ux30-printing #ux30Stage{width:960px!important;height:679px!important;overflow:hidden!important}
+ body.ux30-printing #ux30Paper{transform:scale(.60)!important;box-shadow:none!important}
  body.ux30-printing .ux30-table th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
