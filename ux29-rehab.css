@@ -18,3 +18,10 @@
 #ux29Status[data-kind="error"]{color:#a32222;font-weight:700}
 #ux29Status[data-kind="ok"]{color:#14754e}
 .ux29-open{white-space:normal}
+
+/* UX31-FIX: move the two live buttons as a non-wrapping right-aligned pair.
+ * Screen-only, scoped to the inpatient heading. No print or data changes. */
+@media screen{
+ #main .hero #ux29MemoActions{display:flex;flex:0 0 auto;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-end;margin-left:auto;max-width:100%}
+ #main .hero #ux29MemoActions>button{white-space:nowrap;flex:0 0 auto;font-size:12px;padding:10px 9px;min-height:42px}
+}
