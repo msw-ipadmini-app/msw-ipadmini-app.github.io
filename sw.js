@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261128-ux28-bed-arrows-v2';
+const CACHE=CACHE_PREFIX+'20261130-ux29-rehab-local-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -59,6 +59,8 @@ const ASSETS=[
   './ux27-integration.js?v=ux27-native-voice-one-tap-20261128-v1',
   './ux28-bed-arrows.css?v=ux28-arrows-20261128-v2',
   './ux28-bed-arrows.js?v=ux28-arrows-20261128-v2',
+  './ux29-rehab.css?v=ux29-local-20261130-v1',
+  './ux29-rehab.js?v=ux29-local-20261130-v1',
   './manifest.webmanifest', './icon.svg', './icon-apple.svg',
   './icon-192.png', './icon-512.png'
 ];
