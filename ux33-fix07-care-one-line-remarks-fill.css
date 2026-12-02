@@ -1,0 +1,28 @@
+/* UX33-FIX07 fictional-only. Existing textarea elements stay bound
+ * to native autosave. Smaller care box; expanded remarks box stays scrollable.
+ */
+@media screen{
+ #modal #tabbody.ux33-fix07-ready .basic-information .basic-r5 textarea[data-field="介護情報"]{
+  box-sizing:border-box;
+  display:block;
+  height:36px!important;min-height:36px!important;
+  padding:6px 7px!important;font-size:13px;line-height:1.35;
+  overflow-x:hidden;overflow-y:auto;
+  resize:vertical;
+ }
+ #modal #tabbody.ux33-fix07-ready .basic-information .basic-r7 textarea[data-field="備考"]{
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  min-height:70px!important;
+  padding:7px 8px!important;
+  font-size:13px;line-height:1.45;
+  overflow-x:hidden;overflow-y:auto;
+  resize:vertical;
+ }
+ /* Keep labels tight but don't reduce their reading size. */
+ #modal #tabbody.ux33-fix07-ready .basic-information .basic-r5 .basic-field>label,
+ #modal #tabbody.ux33-fix07-ready .basic-information .basic-r7 .basic-field>label{
+  margin-bottom:2px;
+ }
+}

@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261202-ux32-tray-card-observer-v3';
+const CACHE=CACHE_PREFIX+'20261202-ux33-fix08-kana-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -65,6 +65,21 @@ const ASSETS=[
   './ux30-round.js?v=ux30-first-preview-20261130-v3',
   './ux32-unplaced-tray-display.js?v=ux32-tray-only-20261202-v2',
   './ux32-unplaced-tray-display.css?v=ux32-tray-only-20261202-v2',
+  './ux33-round-layout.css?v=ux33-round-layout-20261202-v1',
+  './ux33-round-layout.js?v=ux33-round-layout-20261202-v1',
+  './ux33-fix01-compact-genogram.css?v=ux33-fix01-20261202-v1',
+  './ux33-fix02-full-name.css?v=ux33-fix08-20261202-kana-one-row',
+  './ux33-fix03-personal-genogram.css?v=ux33-fix03-20261202-v1',
+  './ux33-fix05-toprow-previous-memo.css?v=ux33-fix05-20261202-v1',
+  './ux33-fix06-care-beside-genogram.css?v=ux33-fix06-20261202-v1',
+  './ux33-fix07-care-one-line-remarks-fill.css?v=ux33-fix07-20261202-v1',
+  './ux33-fix01-compact-genogram.js?v=ux33-fix01-20261202-v1',
+  './ux33-fix02-full-name.js?v=ux33-fix02-20261202-v1',
+  './ux33-fix03-personal-genogram.js?v=ux33-fix03-20261202-v1',
+  './ux33-fix04-doctor-diagnosis-top.js?v=ux33-fix04-20261202-v1',
+  './ux33-fix05-toprow-previous-memo.js?v=ux33-fix05-20261202-v1',
+  './ux33-fix06-care-beside-genogram.js?v=ux33-fix06-20261202-v1',
+  './ux33-fix07-care-one-line-remarks-fill.js?v=ux33-fix07-20261202-v1',
   './manifest.webmanifest', './icon.svg', './icon-apple.svg',
   './icon-192.png', './icon-512.png'
 ];

@@ -1,0 +1,94 @@
+/* UX33 fake-only basic information + round memo side-by-side layout.
+ * Preserve all actual fields, patient-photo controls and original data bindings.
+ */
+@media screen{
+ #modal .sheetbody.basic-fixed-body.ux33-layout-ready .basic-dashboard{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.72fr) minmax(290px,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
+  gap:7px 9px!important;
+  min-height:0;
+  height:100%;
+  overflow:hidden;
+ }
+ #modal .sheetbody.basic-fixed-body.ux33-layout-ready .basic-dashboard.basic-layout-info{
+  grid-template-columns:minmax(0,2fr) minmax(270px,.9fr)!important;
+ }
+ #modal .sheetbody.basic-fixed-body.ux33-layout-ready .basic-dashboard.basic-layout-docs{
+  grid-template-columns:minmax(0,1.4fr) minmax(300px,1.15fr)!important;
+ }
+ #modal .ux33-layout-ready .basic-layout-switch{grid-column:1/-1;grid-row:1}
+ #modal .ux33-layout-ready .basic-information{
+  grid-column:1;grid-row:2;overflow-y:auto;min-height:0;
+ }
+ #modal .ux33-round-column{
+  grid-column:2;grid-row:2;min-width:0;min-height:0;
+  display:flex;flex-direction:column;gap:6px;
+  overflow-y:auto;overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+ }
+ #modal .ux33-round-column .ux27-panel{
+  flex:0 0 auto;margin:0!important;padding:10px!important;
+  border:2px solid #83cfc0;background:#f7fcfb;min-width:0;
+ }
+ #modal .ux33-round-column .ux27-panel h3{margin:0 0 7px;font-size:17px}
+ #modal .ux33-round-column .ux27-panel>.ux27-help{display:none}
+ #modal .ux33-round-column .ux27-panel>label{margin:2px 0 5px;font-size:12px}
+ #modal .ux33-round-column .ux27-panel>textarea{
+  height:clamp(72px,13dvh,104px);min-height:72px;
+  max-height:26dvh;resize:vertical;
+ }
+ #modal .ux33-round-column .ux27-controls{display:flex;gap:4px;flex-wrap:nowrap;margin-top:7px}
+ #modal .ux33-round-column .ux27-controls button{
+  min-width:0;min-height:43px;flex:1 1 0;
+  padding:5px 3px;font-size:clamp(10px,1.5vw,13px);
+ }
+ #modal .ux33-round-column #ux27Start{font-weight:800;background:#e0f4f0}
+ #modal .ux33-round-column .ux27-status{
+  margin:6px 0 5px;padding:6px 7px;font-size:11px;line-height:1.4;
+ }
+ #modal .ux33-round-column .ux33-latest-details,
+ #modal .ux33-round-column #ux27History,
+ #modal .ux33-docs-fold{
+  margin:5px 0 0;border:1px solid #b6cfda;border-radius:8px;background:#fff;
+ }
+ #modal .ux33-round-column .ux33-latest-details>summary,
+ #modal .ux33-round-column #ux27History>summary,
+ #modal .ux33-docs-fold>summary{
+  padding:10px 8px;font-size:12px;font-weight:700;
+  color:#23586c;cursor:pointer;list-style:revert;
+ }
+ #modal .ux33-round-column .ux33-latest-details .ux27-latest{
+  margin:0 7px 8px;padding:7px;font-size:12px;
+  max-height:145px;overflow-y:auto;
+ }
+ #modal .ux33-round-column #ux27History{margin-top:6px}
+ #modal .ux33-docs-fold{flex:0 0 auto;margin:0}
+ #modal .ux33-docs-fold>.basic-docs{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;padding:7px;align-content:start;
+ }
+ #modal .ux33-docs-fold .basic-photo-card,
+ #modal .ux33-docs-fold .basic-admission-card{padding:6px}
+ #modal .ux33-docs-fold .basic-card-title{font-size:12px;line-height:1.3;flex-wrap:wrap}
+ #modal .ux33-docs-fold .basic-gen-preview{height:116px}
+ #modal .ux33-docs-fold .basic-admission-open{min-height:65px;padding:7px}
+ #modal .ux33-docs-fold .basic-santherese{grid-column:1/-1;padding:7px 8px}
+ #modal .ux33-docs-fold .basic-santherese-note{font-size:10px}
+ @media(max-height:660px) and (min-width:691px){
+  #modal .ux33-round-column .ux27-panel>textarea{height:72px;min-height:72px}
+  #modal .ux33-round-column .ux27-status{font-size:10px;padding:4px}
+  #modal .ux33-round-column .ux27-panel{padding:7px!important}
+ }
+ @media(max-width:690px){
+  #modal .sheetbody.basic-fixed-body.ux33-layout-ready{overflow-y:auto}
+  #modal .sheetbody.basic-fixed-body.ux33-layout-ready .basic-dashboard{
+   display:flex!important;flex-direction:column;height:auto;min-height:100%;
+   overflow:visible;gap:8px;
+  }
+  #modal .ux33-layout-ready .basic-layout-switch{order:0}
+  #modal .ux33-layout-ready .ux33-round-column{order:1;overflow:visible}
+  #modal .ux33-layout-ready .basic-information{order:2;overflow:visible;max-height:none}
+  #modal .ux33-round-column .ux27-controls button{font-size:12px}
+ }
+}
