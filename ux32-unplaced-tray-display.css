@@ -14,4 +14,12 @@
   /* Nav+actual tray height+22px gap: ICU3 can scroll wholly above the tray. */
   padding-bottom:var(--ux32-bottom-space,calc(244px + env(safe-area-inset-bottom,0px)))!important;
  }
+ /* UX32-FIX01: preserve the tray/navigation clearance; remove only
+  * extra bottom padding applied by the older patient-list layout. */
+ body.ux10-active:not(.ux12-searching):not(.ux12-tray-hidden) .content{
+  padding-bottom:0!important;
+ }
+ body.ux10-active:not(.ux12-searching):not(.ux12-tray-hidden) #main{
+  padding-bottom:0!important;
+ }
 }
