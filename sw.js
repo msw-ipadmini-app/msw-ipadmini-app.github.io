@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261202-ux32-tray-card-observer-v3';
+const CACHE=CACHE_PREFIX+'20261202-ux33-round-memo-layout-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -65,6 +65,8 @@ const ASSETS=[
   './ux30-round.js?v=ux30-first-preview-20261130-v3',
   './ux32-unplaced-tray-display.js?v=ux32-tray-only-20261202-v2',
   './ux32-unplaced-tray-display.css?v=ux32-tray-only-20261202-v2',
+  './ux33-round-layout.css?v=ux33-round-layout-20261202-v1',
+  './ux33-round-layout.js?v=ux33-round-layout-20261202-v1',
   './manifest.webmanifest', './icon.svg', './icon-apple.svg',
   './icon-192.png', './icon-512.png'
 ];
