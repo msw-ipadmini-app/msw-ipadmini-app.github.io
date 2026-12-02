@@ -9,6 +9,27 @@ if(typeof window.drawPatientList!=='function')return;
 window.__MSW_UX32_TRAY_ONLY__=true;
 const priorDraw=window.drawPatientList;
 let ro=null,observedTray=null,observedNav=null;
+// Re-apply display cues after the UX10 tray rebuilds its patient cards.
+let rowObserver=null,observedRow=null,queuedRefresh=false;
+function queueRefresh(){
+ if(queuedRefresh)return;
+ queuedRefresh=true;
+ requestAnimationFrame(()=>{
+  queuedRefresh=false;
+  try{update()}catch(_){/* UI addon must never prevent patient operations. */}
+ });
+}
+function watchTrayRow(){
+ if(typeof MutationObserver==='undefined')return;
+ const row=document.querySelector('#ux10Tray .ux10-row');
+ if(row===observedRow)return;
+ if(rowObserver)rowObserver.disconnect();
+ observedRow=row;
+ if(!row)return;
+ if(!rowObserver)rowObserver=new MutationObserver(queueRefresh);
+ // Badge is nested in card, so adding it cannot recursively trigger here.
+ rowObserver.observe(row,{childList:true});
+}
 function measureClearance(){
  const body=document.body, tray=document.getElementById('ux10Tray');
  if(!tray||!body.classList.contains('ux10-active')||
@@ -33,6 +54,7 @@ function watchClearance(){
  }
 }
 function update(){
+ watchTrayRow();
  const tray=document.getElementById('ux10Tray');
  const fullList=document.getElementById('patientList');
  if(!tray||!fullList||!document.body.classList.contains('ux10-active')||
@@ -43,7 +65,7 @@ function update(){
  const patients=typeof state!=='undefined'&&Array.isArray(state?.patients)?state.patients:[];
  const byId=new Map(patients.filter(p=>!p.dischargeDate).map(p=>[String(p.id),p]));
  for(const card of tray.querySelectorAll('.ux10-person[data-ux11-id]')){
-  const p=byId.get(String(card.dataset.ux11Id||''));
+  const p=byId.get(String(card.dataset.ux11Id||card.dataset.id||''));
   const absent=!!p&&
    (typeof patientDisplayFlags==='function'
     ?patientDisplayFlags(p).idMissing:!String(p.data?.['ＩＤ']??'').trim());
@@ -61,12 +83,13 @@ window.drawPatientList=function(...args){
  const out=priorDraw.apply(this,args);
  try{update()}catch(_){/* A display addon must not block the patient list. */}
  requestAnimationFrame(measureClearance);
+ queueRefresh();
  return out;
 };
 document.addEventListener('click',e=>{
  if(e.target?.closest?.('#ux10Tray .ux10-toggle'))
   requestAnimationFrame(()=>{try{update()}catch(_){ }});
 },true);
-window.addEventListener('resize',()=>requestAnimationFrame(measureClearance),{passive:true});
+window.addEventListener('resize',()=>{requestAnimationFrame(measureClearance);queueRefresh()},{passive:true});
 requestAnimationFrame(()=>{try{update()}catch(_){ }});
 })();
