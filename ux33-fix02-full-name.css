@@ -37,3 +37,9 @@
   }
  }
 }
+/* UX33-FIX08: keep furigana to one editable input row; suppress only its extra full-text preview. */
+@media screen{
+ #modal .ux33-fix02-ready .basic-r2 .ux33-fix02-fulltext[aria-label="フリガナの全文表示"]{
+  display:none!important;
+ }
+}
