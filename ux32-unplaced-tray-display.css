@@ -1,0 +1,17 @@
+/* UX32: screen-only unplaced-tray consolidation, separate from all printing. */
+@media screen{
+ #patientList .map-section.ux32-tray-only-extra{display:none!important}
+ #ux10Tray .ux10-person.ux32-id-missing{
+  background:#ffe3e7!important;border:2px solid #c83859!important;
+ }
+ #ux10Tray .ux10-person .ux32-id-label{
+  position:absolute;top:3px;right:3px;z-index:1;
+  padding:1px 3px;border-radius:4px;
+  background:#fff7f8;color:#aa1636;
+  font-size:10px;font-weight:800;line-height:1.2;
+ }
+ body.ux10-active:not(.ux12-searching):not(.ux12-tray-hidden) .shell{
+  /* Nav+actual tray height+22px gap: ICU3 can scroll wholly above the tray. */
+  padding-bottom:var(--ux32-bottom-space,calc(244px + env(safe-area-inset-bottom,0px)))!important;
+ }
+}
