@@ -33,6 +33,8 @@
 <!-- UX30: daily A4 landscape snapshot, independent of existing morning print. -->
 <link rel="stylesheet" href="ux30-round.css?v=ux30-right-edge-20261130-v2" />
 <link rel="stylesheet" href="ux32-unplaced-tray-display.css?v=ux32-tray-only-20261202-v2" />
+<!-- UX33: round memo beside the basic form, preserving voice input and patient data. -->
+<link rel="stylesheet" href="ux33-round-layout.css?v=ux33-round-layout-20261202-v1" />
 </head>
 <body>
 <div id="app"><p style="padding:24px;color:#b91c1c;font-weight:600">実務試用版を読み込み中です。表示が進まない場合は通信状態とアプリ更新を確認してください。患者データの取り込み前に最新版表示と在院患者数を確認してください。</p></div>
@@ -97,5 +99,7 @@
 <!-- UX30: locally encrypted immutable round snapshots, 30-day retention. -->
 <script src="ux30-round.js?v=ux30-first-preview-20261130-v3"></script>
 <script src="ux32-unplaced-tray-display.js?v=ux32-tray-only-20261202-v2"></script>
+<!-- UX33: optional visual layout only; load after the existing UX27 memo and UX32 tray. -->
+<script src="ux33-round-layout.js?v=ux33-round-layout-20261202-v1"></script>
 </body>
 </html>
