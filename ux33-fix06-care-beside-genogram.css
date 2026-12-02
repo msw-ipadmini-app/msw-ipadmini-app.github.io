@@ -1,0 +1,73 @@
+/* UX33-FIX06 fictional test: five compact first-row fields,
+ * care level (about five Japanese characters) + survey date to the left
+ * of the unchanged genogram preview. Field handlers are preserved.
+ */
+@media screen{
+ #modal #tabbody.ux33-fix06-ready .basic-information .basic-form-rows>.basic-r1{
+  grid-template-columns:103px 76px 106px 52px minmax(110px,1fr)!important;
+  column-gap:4px!important;
+ }
+ #modal #tabbody.ux33-fix06-ready .basic-r1 .basic-bed-picker{
+  box-sizing:border-box;width:100%;padding-left:2px;padding-right:2px;
+  font-size:11px!important;min-height:37px;white-space:nowrap!important;
+ }
+ #modal #tabbody.ux33-fix06-ready .basic-r1 input[data-field="入院日"]{
+  padding:5px 0!important;font-size:11px!important;min-width:0!important;
+ }
+ #modal #tabbody.ux33-fix06-ready .basic-r1 input[data-field="ＩＤ"]{
+  font-size:12px!important;padding:5px 3px!important;
+ }
+ #modal #tabbody.ux33-fix06-ready .basic-r1 input[data-field="入院元"]{
+  width:100%;min-width:0;
+ }
+ #modal #tabbody.ux33-fix06-ready .basic-r2 .ux33-fix03-personal{
+  gap:4px!important;
+ }
+ #modal #tabbody.ux33-fix06-ready .basic-r2 .ux33-fix06-care-line{
+  display:grid;grid-template-columns:minmax(85px,96px) minmax(145px,165px);
+  gap:6px;align-items:start;min-width:0;
+ }
+ #modal #tabbody.ux33-fix06-ready .ux33-fix06-care-line>.basic-field{
+  margin:0;width:100%;min-width:0;
+ }
+ #modal #tabbody.ux33-fix06-ready .ux33-fix06-care-line .basic-combo-input{
+  min-width:0;gap:2px;
+ }
+ #modal #tabbody.ux33-fix06-ready .ux33-fix06-care-line [data-field="介護度"]{
+  min-width:0;font-size:11px;padding-left:3px;padding-right:1px;
+ }
+ #modal #tabbody.ux33-fix06-ready .ux33-fix06-care-line .basic-combo-arrow{
+  padding:2px 3px;min-width:19px;font-size:10px;
+ }
+ #modal #tabbody.ux33-fix06-ready .ux33-fix06-care-line .basic-survey-date-line{
+  display:flex;min-width:0;gap:2px;
+ }
+ #modal #tabbody.ux33-fix06-ready .ux33-fix06-care-line input[type="date"]{
+  min-width:0;flex:1 1 auto;padding:5px 1px;font-size:10px;
+ }
+ #modal #tabbody.ux33-fix06-ready .ux33-fix06-care-line .basic-survey-date-clear{
+  flex:0 0 auto;min-width:0;padding:3px 2px;min-height:36px;
+  font-size:9px;
+ }
+ #modal #tabbody.ux33-fix06-ready .basic-information .basic-form-rows{
+  row-gap:3px;
+ }
+ /* Narrow viewports must wrap rather than clip the date and origin. */
+ @media(max-width:760px){
+  #modal #tabbody.ux33-fix06-ready .basic-information .basic-form-rows>.basic-r1{
+   grid-template-columns:minmax(96px,.9fr) minmax(68px,.7fr)
+     minmax(103px,1.05fr) minmax(48px,.48fr) minmax(88px,1.3fr)!important;
+  }
+ }
+ @media(max-width:530px){
+  #modal #tabbody.ux33-fix06-ready .basic-information .basic-form-rows>.basic-r1{
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #modal #tabbody.ux33-fix06-ready .basic-r1>.basic-field:last-child{
+   grid-column:1/-1;
+  }
+  #modal #tabbody.ux33-fix06-ready .basic-r2 .ux33-fix06-care-line{
+   grid-template-columns:minmax(85px,96px) minmax(108px,1fr);
+  }
+ }
+}

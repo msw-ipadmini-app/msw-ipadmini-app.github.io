@@ -1,0 +1,77 @@
+/* UX33 FIX03 / fictional test. Four existing fields on the left:
+ * Name | Furigana | Address + Family, with genogram to their right.
+ * The independent round-note column is untouched. No print changes.
+ */
+@media screen{
+ #modal #tabbody.ux33-fix03-ready .basic-information .basic-form-rows>.basic-r2{
+  display:grid!important;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;
+  grid-auto-flow:row;
+  align-items:start!important;
+  column-gap:8px!important;
+  row-gap:0!important;
+  min-width:0;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2>.ux33-fix03-personal{
+  grid-column:1;min-width:0;display:flex;flex-direction:column;
+  align-items:stretch;gap:6px;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2 .ux33-fix03-address-line{
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.75fr);
+  align-items:start;gap:6px;min-width:0;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2 .ux33-fix03-personal>.basic-field,
+ #modal #tabbody.ux33-fix03-ready .basic-r2 .ux33-fix03-address-line>.basic-field{
+  width:100%;min-width:0;margin:0;
+ }
+ /* Keep the original labelled input and optional overflow-preview.
+    The fields no longer sit beside each other. */
+ #modal #tabbody.ux33-fix03-ready .basic-r2 .ux33-fix03-personal input[data-field="氏名"],
+ #modal #tabbody.ux33-fix03-ready .basic-r2 .ux33-fix03-personal input[data-field="フリガナ"]{
+  width:100%;font-size:13px!important;min-height:37px;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2>.basic-photo-card.ux33-fix01-genogram{
+  grid-column:2;grid-row:1;align-self:stretch;min-width:0;
+  padding:7px 7px 8px;margin:0;
+  background:#fff;border:1px solid var(--line);border-radius:10px;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2>.basic-photo-card .basic-card-title{
+  margin-bottom:5px;display:flex;flex-wrap:wrap;gap:3px 5px;
+  align-items:center;font-size:12px;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2>.basic-photo-card .basic-card-title span{
+  font-size:10px;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2>.basic-photo-card .basic-gen-preview{
+  display:flex!important;width:100%;height:clamp(145px,25dvh,205px)!important;
+  max-height:none!important;min-height:145px;padding:4px;box-sizing:border-box;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2>.basic-photo-card .basic-gen-preview img{
+  display:block;max-width:100%;max-height:100%;object-fit:contain;
+ }
+ #modal #tabbody.ux33-fix03-ready .basic-r2>.basic-photo-card .basic-gen-preview img[hidden]{
+  display:none!important;
+ }
+ /* Keep the right-hand memo visible and do not stretch empty space where
+    the previous below-memo genogram had been. */
+ #modal #tabbody.ux33-fix03-ready .ux33-round-column{
+  align-content:start;
+ }
+ @media(max-width:760px){
+  #modal #tabbody.ux33-fix03-ready .basic-information .basic-form-rows>.basic-r2{
+   grid-template-columns:minmax(0,1fr) minmax(0,.95fr)!important;
+   gap:6px!important;
+  }
+  #modal #tabbody.ux33-fix03-ready .basic-r2 .ux33-fix03-address-line{
+   grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:4px;
+  }
+ }
+ @media(max-width:570px){
+  #modal #tabbody.ux33-fix03-ready .basic-information .basic-form-rows>.basic-r2{
+   grid-template-columns:minmax(0,1fr)!important;
+  }
+  #modal #tabbody.ux33-fix03-ready .basic-r2>.basic-photo-card.ux33-fix01-genogram{
+   grid-column:1;grid-row:2;
+  }
+ }
+}

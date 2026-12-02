@@ -1,0 +1,124 @@
+/* UX33-FIX01 / isolated fictional iPad mini test.
+ * Compact unnecessary horizontal gaps, NOT typography or tappable controls.
+ * Preserve full field values and normal scroll inside long-text areas.
+ */
+@media screen{
+ #modal .ux33-fix01-ready .basic-information .basic-form-rows{
+  row-gap:clamp(4px,.65dvh,7px);
+ }
+ #modal .ux33-fix01-ready .basic-information .basic-row{
+  column-gap:6px;
+  align-items:end;
+ }
+ /* Bed, hospital ID, admission date and days share one compact row. */
+ #modal .ux33-fix01-ready .basic-r1{
+  grid-template-columns:minmax(0,.86fr) minmax(0,.80fr) minmax(0,1.2fr) minmax(0,.60fr);
+ }
+ /* Give name and furigana enough width; compact city and family. */
+ #modal .ux33-fix01-ready .basic-r2{
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1.58fr) minmax(0,.96fr) minmax(0,.84fr);
+ }
+ #modal .ux33-fix01-ready .basic-r3{
+  grid-template-columns:minmax(0,.87fr) minmax(0,1.75fr);
+ }
+ /* Care level, survey date (with clear button) and admission source. */
+ #modal .ux33-fix01-ready .basic-r4{
+  grid-template-columns:minmax(0,.76fr) minmax(0,1.42fr) minmax(0,1.10fr);
+ }
+ #modal .ux33-fix01-ready .basic-r1 .basic-field,
+ #modal .ux33-fix01-ready .basic-r2 .basic-field,
+ #modal .ux33-fix01-ready .basic-r4 .basic-field{
+  min-width:0;
+ }
+ #modal .ux33-fix01-ready .basic-information .basic-row .basic-field>label{
+  font-size:11px;line-height:1.35;margin-bottom:3px;
+ }
+ #modal .ux33-fix01-ready .basic-information .basic-row .basic-field input,
+ #modal .ux33-fix01-ready .basic-information .basic-row .basic-field select{
+  font-size:12px;min-height:36px;
+ }
+ #modal .ux33-fix01-ready .basic-r1 .basic-readonly{
+  padding:7px 5px;font-size:12px;min-height:36px;
+ }
+ #modal .ux33-fix01-ready .basic-r1 .basic-bed-picker{
+  font-size:12px;min-height:36px;padding:5px 4px;
+ }
+ #modal .ux33-fix01-ready .basic-r4 .basic-survey-date-line{
+  min-width:0;
+ }
+ #modal .ux33-fix01-ready .basic-r4 .basic-survey-date-line input[type="date"]{
+  min-width:0;min-height:36px;
+ }
+ #modal .ux33-fix01-ready .basic-r4 .basic-survey-date-clear{
+  min-height:36px;padding:4px;font-size:10px;
+ }
+ #modal .ux33-fix01-ready .basic-r5 textarea,
+ #modal .ux33-fix01-ready .basic-r7 textarea{
+  height:clamp(50px,7.6dvh,71px);min-height:50px;
+  font-size:13px;line-height:1.4;
+ }
+ #modal .ux33-fix01-ready .basic-extra{
+  margin-top:6px;padding-top:4px;
+ }
+ #modal .ux33-fix01-ready .basic-private-hint{
+  margin-top:5px;line-height:1.3;
+ }
+ /* Genogram stays visible immediately below the memo, before the other docs. */
+ #modal .ux33-fix01-ready .ux33-round-column > .basic-photo-card.ux33-fix01-genogram{
+  display:block;flex:0 0 auto;min-width:0;
+  padding:7px 9px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;
+ }
+ #modal .ux33-fix01-ready .ux33-round-column > .ux33-fix01-genogram .basic-card-title{
+  margin:0 0 5px;font-size:13px;
+ }
+ #modal .ux33-fix01-ready .ux33-round-column > .ux33-fix01-genogram .basic-gen-preview{
+  display:flex;width:100%;
+  height:clamp(100px,18dvh,145px);
+  max-height:145px;
+ }
+ #modal .ux33-fix01-ready .ux33-round-column > .ux33-fix01-genogram .basic-gen-preview img{
+  object-fit:contain;
+ }
+ #modal .ux33-fix01-ready .ux33-docs-fold>.basic-docs{
+  grid-template-columns:minmax(0,1fr);
+ }
+ #modal .ux33-fix01-ready .ux33-docs-fold .basic-santherese{
+  grid-column:1;
+ }
+ @media(max-height:670px) and (min-width:691px){
+  #modal .ux33-fix01-ready .ux33-round-column > .ux33-fix01-genogram .basic-gen-preview{
+   height:105px;
+  }
+  #modal .ux33-fix01-ready .ux33-round-column .ux27-panel>textarea{
+   height:72px;min-height:72px;
+  }
+ }
+ @media(max-width:880px) and (min-width:691px){
+  #modal .ux33-fix01-ready .basic-r1{
+   grid-template-columns:minmax(0,.83fr) minmax(0,.85fr) minmax(0,1.3fr) minmax(0,.6fr);
+  }
+  #modal .ux33-fix01-ready .basic-r2{
+   grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #modal .ux33-fix01-ready .basic-r4{
+   grid-template-columns:minmax(0,.7fr) minmax(0,1.4fr);
+  }
+  #modal .ux33-fix01-ready .basic-r4 .basic-field:last-child{
+   grid-column:1/-1;
+  }
+ }
+ @media(max-width:690px){
+  #modal .ux33-fix01-ready .basic-r1,
+  #modal .ux33-fix01-ready .basic-r2,
+  #modal .ux33-fix01-ready .basic-r4{
+   grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #modal .ux33-fix01-ready .basic-r1 .basic-field:nth-child(3){
+   grid-column:1/-1;
+  }
+  #modal .ux33-fix01-ready .basic-r4 .basic-field:last-child{
+   grid-column:1/-1;
+  }
+ }
+}

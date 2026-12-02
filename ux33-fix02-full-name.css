@@ -1,0 +1,39 @@
+/* UX33 FIX02: restore name and kana reading room on the left pane.
+ * Only names/reading visibility is adjusted. Existing input/editor stays.
+ */
+@media screen{
+ #modal .ux33-fix02-ready .basic-information .basic-r2{
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.48fr)!important;
+  align-items:start;
+ }
+ #modal .ux33-fix02-ready .basic-r2 > .basic-field{
+  min-width:0;
+ }
+ #modal .ux33-fix02-ready .basic-r2 input[data-field="氏名"],
+ #modal .ux33-fix02-ready .basic-r2 input[data-field="フリガナ"]{
+  font-size:14px!important;
+  min-height:39px;
+ }
+ #modal .ux33-fix02-ready .basic-r2 .ux33-fix02-fulltext{
+  display:block;
+  margin-top:3px;
+  padding:4px 6px;
+  border:1px solid #c4ddd8;
+  border-radius:6px;
+  background:#f2faf8;
+  font-size:13px;
+  font-weight:650;
+  line-height:1.45;
+  overflow-wrap:anywhere;
+  white-space:pre-wrap;
+  min-width:0;
+ }
+ #modal .ux33-fix02-ready .basic-r2 .ux33-fix02-fulltext[hidden]{
+  display:none!important;
+ }
+ @media(max-width:690px){
+  #modal .ux33-fix02-ready .basic-information .basic-r2{
+   grid-template-columns:minmax(0,.92fr) minmax(0,1.48fr)!important;
+  }
+ }
+}

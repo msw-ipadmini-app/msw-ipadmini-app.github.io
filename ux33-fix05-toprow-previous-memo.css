@@ -1,0 +1,62 @@
+/* UX33-FIX05 / isolated test.
+ * Single top row: bed / 7-digit ID / admission date / elapsed days / origin.
+ * Keep readable fonts, full controls and the original encrypted note viewer.
+ */
+@media screen{
+ #modal #tabbody.ux33-fix05-ready .basic-information .basic-form-rows > .basic-r1{
+  grid-template-columns:minmax(112px,1.15fr) minmax(72px,.74fr)
+                        minmax(115px,1.18fr) minmax(54px,.55fr)
+                        minmax(94px,1fr)!important;
+  column-gap:5px!important;
+  align-items:end;
+ }
+ #modal #tabbody.ux33-fix05-ready .basic-r1 > .basic-field{
+  min-width:0;
+ }
+ #modal #tabbody.ux33-fix05-ready .basic-r1 .basic-bed-picker{
+  width:100%;min-width:0;min-height:37px;padding:5px 3px;
+  font-size:11px!important;white-space:nowrap!important;overflow:visible;
+ }
+ #modal #tabbody.ux33-fix05-ready .basic-r1 input[data-field="ＩＤ"]{
+  box-sizing:border-box;width:100%;min-width:0;
+  min-height:37px;font-size:12px;padding:5px 4px;
+  font-variant-numeric:tabular-nums;
+ }
+ #modal #tabbody.ux33-fix05-ready .basic-r1 input[data-field="入院日"]{
+  box-sizing:border-box;width:100%;min-width:0;max-width:100%;
+  min-height:37px;padding:5px 1px;font-size:11px;
+ }
+ #modal #tabbody.ux33-fix05-ready .basic-r1 #basicAdmissionDays{
+  min-height:37px;padding:7px 1px;white-space:nowrap;
+  font-size:11px;box-sizing:border-box;
+ }
+ #modal #tabbody.ux33-fix05-ready .basic-r1 input[data-field="入院元"]{
+  box-sizing:border-box;min-width:0;width:100%;
+  min-height:37px;padding:5px 4px;font-size:12px;
+ }
+ #modal #tabbody.ux33-fix05-ready .basic-r4{
+  grid-template-columns:minmax(0,.78fr) minmax(0,1.3fr)!important;
+  gap:6px;
+ }
+ /* Keep the most recently saved note visible above voice input.
+    A long previous comment scrolls inside its own box, not the whole pane. */
+ #modal #tabbody.ux33-fix05-ready .ux33-round-column .ux33-latest-details{
+  margin:5px 0 7px!important;flex:none;
+ }
+ #modal #tabbody.ux33-fix05-ready .ux33-round-column .ux33-latest-details > summary{
+  min-height:34px;box-sizing:border-box;padding:8px!important;font-size:12px;
+ }
+ #modal #tabbody.ux33-fix05-ready .ux33-round-column .ux33-latest-details .ux27-latest{
+  margin:0 6px 7px!important;padding:6px 7px!important;
+  max-height:clamp(72px,13dvh,132px)!important;overflow-y:auto;
+  font-size:12px;line-height:1.45;
+ }
+ @media(max-width:530px){
+  #modal #tabbody.ux33-fix05-ready .basic-information .basic-form-rows > .basic-r1{
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #modal #tabbody.ux33-fix05-ready .basic-r1 > .basic-field:last-child{
+   grid-column:1/-1;
+  }
+ }
+}
