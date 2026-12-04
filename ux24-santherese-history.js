@@ -44,11 +44,25 @@
   const noteHtml=n=>'<div class="ux24-note"><time>'+clean(dateOf(n.at))+
     '</time><span>'+clean(n.text).replace(/\n/g,'<br>')+'</span></div>';
   let writing=false;
+  let sortMode='room';
+  const dayCount=p=>{
+    const n=typeof daysSince==='function'?daysSince(p?.data?.['入院日']):'';
+    return n===''||!Number.isFinite(Number(n))?null:Number(n);
+  };
+  const switcher=()=>'<div class="ux34-sort" role="group" aria-label="表示順">'+
+    '<button type="button" class="ux34-sort-btn" data-mode="room" aria-pressed="'+(sortMode==='room')+'">部屋ごと</button>'+
+    '<button type="button" class="ux34-sort-btn" data-mode="days" aria-pressed="'+(sortMode==='days')+'">入院日数が長い順</button></div>';
 
   function renderMeeting(){
     const root=document.getElementById('patientList');
     const tab=document.getElementById('showSanTherese');
     if(!root||tab?.getAttribute('aria-pressed')!=='true'||!state)return;
+    const drafts=new Map();
+    root.querySelectorAll('.ux24-patient-row').forEach(row=>{
+      const id=row.querySelector('.ux24-add')?.dataset.id;
+      const value=row.querySelector('textarea')?.value;
+      if(id&&value)drafts.set(id,value);
+    });
     const q=(document.getElementById('q')?.value||'').trim().toLowerCase();
     const ward=document.getElementById('ward')?.value||'';
     const patients=activePatients()
@@ -57,24 +71,37 @@
       .sort((a,b)=>normalizeBed(a.data?.['ベッド番号'])
         .localeCompare(normalizeBed(b.data?.['ベッド番号']),'ja',{numeric:true}));
     if(!patients.length){
-      root.innerHTML='<section class="santherese-list ux24-list"><h2>サン・テレーズ検討会 対象者一覧　0人</h2><div class="empty">対象者はいません。患者の「基本」タブで検討会にチェックを入れてください。</div></section>';
+      root.innerHTML='<section class="santherese-list ux24-list"><h2>サン・テレーズ検討会 対象者一覧　0人</h2>'+switcher()+'<div class="empty">対象者はいません。患者の「基本」タブで検討会にチェックを入れてください。</div></section>';
+      bindSwitcher(root);
       return;
     }
     const byRoom=new Map();
-    for(const p of patients){
-      const room=roomOf(p);
-      if(!byRoom.has(room))byRoom.set(room,[]);
-      byRoom.get(room).push(p);
+    if(sortMode==='days'){
+      const ordered=[...patients].sort((a,b)=>{
+        const da=dayCount(a),db=dayCount(b);
+        if(da===null&&db!==null)return 1;
+        if(db===null&&da!==null)return -1;
+        const diff=(db??0)-(da??0);
+        return diff||normalizeBed(a.data?.['ベッド番号']).localeCompare(normalizeBed(b.data?.['ベッド番号']),'ja',{numeric:true});
+      });
+      byRoom.set('日数順',ordered);
+    }else{
+      for(const p of patients){
+        const room=roomOf(p);
+        if(!byRoom.has(room))byRoom.set(room,[]);
+        byRoom.get(room).push(p);
+      }
     }
     const rows=[...byRoom.entries()].sort((a,b)=>roomRank(a[0])-roomRank(b[0]))
       .map(([room,members])=>{
-        const title=room==='その他・未配置'?room:room.startsWith('ICU')?room:room+'号室';
+        const title=sortMode==='days'?'入院日数が長い順':room==='その他・未配置'?room:room.startsWith('ICU')?room:room+'号室';
         const body=members.map(p=>{
           const d=p.data||{}, name=d['氏名']||'氏名未入力', pid=clean(p.id);
           const history=notesOf(p).map(noteHtml).join('');
           return '<tr class="ux24-patient-row"><td class="ux24-bed">'+clean(d['ベッド番号']||'未配置')+
             '</td><td class="ux24-name"><button type="button" class="ux24-open" data-id="'+pid+
             '">'+clean(name)+'</button></td><td class="ux24-date">'+clean(admission(d['入院日']))+
+            '</td><td class="ux34-days">'+(dayCount(p)===null?'—':dayCount(p)+'日')+
             '</td><td class="ux24-doctor">'+clean(d['主治医']||'—')+
             '</td><td class="ux24-disease">'+clean(d['病名']||'—')+
             '</td><td class="ux24-remarks"><div class="ux24-history" aria-label="過去の検討履歴">'+history+
@@ -83,16 +110,21 @@
             '<button type="button" class="btn secondary ux24-add" data-id="'+pid+'">追記</button></div>'+
             '<div class="ux24-status" role="status"></div></td></tr>';
         }).join('');
-        return '<tbody class="ux24-room"><tr class="ux24-room-heading"><th colspan="6">'+
+        return '<tbody class="ux24-room"><tr class="ux24-room-heading"><th colspan="7">'+
           clean(title)+'　'+members.length+'名</th></tr>'+body+'</tbody>';
       }).join('');
     root.innerHTML='<section class="santherese-list ux24-list"><h2>サン・テレーズ検討会 対象者一覧 <span class="count">'+
-      patients.length+'人</span></h2><p class="notice">氏名をタップすると患者情報へ移動できます。備考は日付付きで追記され、過去の検討履歴も残ります。</p>'+
+      patients.length+'人</span></h2>'+switcher()+'<p class="notice">氏名をタップすると患者情報へ移動できます。備考は日付付きで追記され、過去の検討履歴も残ります。</p>'+
       '<div class="ux24-scroll"><table class="ux24-table"><colgroup>'+
       '<col class="ux24-col-bed"><col class="ux24-col-name"><col class="ux24-col-date">'+
-      '<col class="ux24-col-doctor"><col class="ux24-col-disease"><col class="ux24-col-remarks">'+
-      '</colgroup><thead><tr><th>ベッド</th><th>氏名</th><th>入院日</th><th>主治医</th><th>病名</th>'+
+      '<col class="ux34-col-days"><col class="ux24-col-doctor"><col class="ux24-col-disease"><col class="ux24-col-remarks">'+
+      '</colgroup><thead><tr><th>ベッド</th><th>氏名</th><th>入院日</th><th>入院日数</th><th>主治医</th><th>病名</th>'+
       '<th>備考（検討履歴）</th></tr></thead>'+rows+'</table></div></section>';
+    bindSwitcher(root);
+    root.querySelectorAll('.ux24-patient-row').forEach(row=>{
+      const id=row.querySelector('.ux24-add')?.dataset.id;
+      if(id&&drafts.has(id))row.querySelector('textarea').value=drafts.get(id);
+    });
     root.querySelectorAll('.ux24-open').forEach(button=>{
       button.addEventListener('click',()=>{
         const patient=state?.patients?.find(p=>p.id===button.dataset.id&&!p.dischargeDate);
@@ -104,6 +136,13 @@
     });
   }
 
+  function bindSwitcher(root){
+    root.querySelectorAll('.ux34-sort-btn').forEach(button=>button.addEventListener('click',()=>{
+      if(writing||sortMode===button.dataset.mode)return;
+      sortMode=button.dataset.mode;
+      renderMeeting();
+    }));
+  }
   async function addRemark(button){
     if(writing||!button?.isConnected)return;
     const row=button.closest('.ux24-patient-row');
