@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261202-ux33-fix08-kana-v1';
+const CACHE=CACHE_PREFIX+'20261204-ux34-fix01-v2';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -50,6 +50,8 @@ const ASSETS=[
   './ux20-inline-print-return.js?v=ux20-morning-print-cssfix-20261120-v3',
   './ux20-native-share-prescription.js?v=ux20-native-share-20261120-v1',
   './ux20-direct-airprint-primary.js?v=ux20-direct-primary-20261120-v1',
+  './ux24-santherese-history.js?v=ux34-fix01-20261204-v2',
+  './ux24-santherese-history.css?v=ux34-fix01-20261204-v2',
   './ux21-screen-viewport.css?v=ux21-20261121-v1',
   './ux21-orientation-guard.js?v=ux21-20261121-v1',
   './ux17-hide-reference-panel.css?v=ux17-20261118-v1',
