@@ -41,7 +41,7 @@
 
 /* UX34: list-only admission days and sort control. */
 #patientList .ux34-sort{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
-#patientList .ux34-sort-btn{font:inherit;font-size:13px;font-weight:700;border:1px solid #97b2b7;border-radius:7px;padding:8px 12px;background:#fff;color:#245760;cursor:pointer}
+#patientList .ux34-sort-btn{box-sizing:border-box;flex:0 0 130px;width:130px;min-height:40px;font:inherit;font-size:13px;font-weight:700;text-align:center;border:1px solid #97b2b7;border-radius:7px;padding:8px 10px;background:#fff;color:#245760;cursor:pointer}
 #patientList .ux34-sort-btn[aria-pressed="true"]{background:#0f766e;color:#fff;border-color:#0f766e}
 #patientList .ux34-sort-btn:focus-visible{outline:3px solid #e7ab35;outline-offset:2px}
 #patientList .ux34-col-days{width:77px}
