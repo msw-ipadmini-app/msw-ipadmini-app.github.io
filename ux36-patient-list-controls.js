@@ -8,6 +8,9 @@ if(window.__MSW_UX36_PATIENT_CONTROLS__)return;
 window.__MSW_UX36_PATIENT_CONTROLS__=true;
 function placeControls(){
  const main=document.getElementById('main');
+ // UX36-FIX04: change only the label; preserve existing print.onclick and A4 logic.
+ const printButton=main?.querySelector('#print');
+ if(printButton&&printButton.textContent==='朝一患者一覧を印刷')printButton.textContent='患者一覧印刷';
  const summary=main?.querySelector('.kpis');
  const actions=main?.querySelector('#kana02PatientActions');
  const nav=main?.querySelector('.santherese-nav');
