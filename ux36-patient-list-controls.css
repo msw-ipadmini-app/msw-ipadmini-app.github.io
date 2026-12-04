@@ -1,14 +1,46 @@
-/* UX36: hide redundant list entry controls, keep all underlying functions.
- * The existing buttons remain mounted for KANA02 anchoring and UX18 bed moves.
+/* UX36-FIX01: one large inpatient count on the left, four existing
+ * buttons in a 2x2 grid on the right. No handlers or data are changed.
  */
 #main #newP,
 #main #ux18DestinationLauncher{display:none!important}
-#main #kana02PatientActions > .santherese-nav{
- display:flex;
- flex:0 1 auto;
- flex-wrap:wrap;
- align-items:center;
+#main .kpis.ux36-dashboard{
+ display:grid;
+ grid-template-columns:minmax(150px,.9fr) minmax(0,2.1fr);
  gap:10px;
- max-width:100%;
+ align-items:stretch;
+}
+#main .kpis.ux36-dashboard > .kpi:nth-child(n+2){display:none!important}
+#main .kpis.ux36-dashboard > .kpi:first-child{min-width:0}
+#main .kpis.ux36-dashboard > #kana02PatientActions{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:repeat(2,minmax(42px,auto));
+ gap:8px 10px!important;
+ align-items:stretch!important;
+ min-width:0;
+ width:auto!important;
+ margin:0!important;
+ padding:0!important;
+}
+#main .kpis.ux36-dashboard #kana02PatientActions > .santherese-nav{
+ display:contents!important;
+}
+#main .kpis.ux36-dashboard #kana02PatientActions > #newP{display:none!important}
+#main .kpis.ux36-dashboard #showAllPatients{grid-column:1;grid-row:1}
+#main .kpis.ux36-dashboard #kana02OpenBatch{grid-column:2;grid-row:1}
+#main .kpis.ux36-dashboard #showSanTherese{grid-column:1;grid-row:2}
+#main .kpis.ux36-dashboard #ux30Open{grid-column:2;grid-row:2}
+#main .kpis.ux36-dashboard #kana02PatientActions > .btn,
+#main .kpis.ux36-dashboard #kana02PatientActions > .santherese-nav > .btn{
+ width:100%;
+ min-width:0;
+ min-height:42px;
+ height:100%;
+ white-space:normal;
+ overflow-wrap:anywhere;
  margin:0;
+ text-align:center;
+}
+@media(max-width:600px){
+ #main .kpis.ux36-dashboard{grid-template-columns:minmax(0,1fr)}
 }
