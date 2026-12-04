@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261204-ux36-controls-v4';
+const CACHE=CACHE_PREFIX+'20261204-ux36-controls-v5';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -67,7 +67,7 @@ const ASSETS=[
   './ux30-round.js?v=ux30-first-preview-20261130-v3',
   './ux35-reminder-button-colors.js?v=ux35-20261204-v1',
   './ux36-patient-list-controls.css?v=ux36-fix03-20261204-v4',
-  './ux36-patient-list-controls.js?v=ux36-fix01-20261204-v2',
+  './ux36-patient-list-controls.js?v=ux36-fix04-20261204-v5',
   './ux35-reminder-button-colors.css?v=ux35-20261204-v1',
   './ux32-unplaced-tray-display.js?v=ux32-tray-only-20261202-v2',
   './ux32-unplaced-tray-display.css?v=ux32-tray-only-20261202-v2',
