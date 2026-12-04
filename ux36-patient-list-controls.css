@@ -1,0 +1,14 @@
+/* UX36: hide redundant list entry controls, keep all underlying functions.
+ * The existing buttons remain mounted for KANA02 anchoring and UX18 bed moves.
+ */
+#main #newP,
+#main #ux18DestinationLauncher{display:none!important}
+#main #kana02PatientActions > .santherese-nav{
+ display:flex;
+ flex:0 1 auto;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:10px;
+ max-width:100%;
+ margin:0;
+}
