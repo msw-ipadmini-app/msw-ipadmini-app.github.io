@@ -50,8 +50,8 @@
     return n===''||!Number.isFinite(Number(n))?null:Number(n);
   };
   const switcher=()=>'<div class="ux34-sort" role="group" aria-label="表示順">'+
-    '<button type="button" class="ux34-sort-btn" data-mode="room" aria-pressed="'+(sortMode==='room')+'">部屋ごと</button>'+
-    '<button type="button" class="ux34-sort-btn" data-mode="days" aria-pressed="'+(sortMode==='days')+'">入院日数が長い順</button></div>';
+    '<button type="button" class="ux34-sort-btn" data-mode="room" aria-pressed="'+(sortMode==='room')+'">部屋</button>'+
+    '<button type="button" class="ux34-sort-btn" data-mode="days" aria-pressed="'+(sortMode==='days')+'">入院日数</button></div>';
 
   function renderMeeting(){
     const root=document.getElementById('patientList');
