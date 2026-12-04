@@ -11,6 +11,20 @@
 }
 #main .kpis.ux36-dashboard > .kpi:nth-child(n+2){display:none!important}
 #main .kpis.ux36-dashboard > .kpi:first-child{min-width:0}
+/* UX36-FIX02: use the existing tall inpatient card to emphasize the count. */
+#main .kpis.ux36-dashboard > .kpi:first-child{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+}
+#main .kpis.ux36-dashboard > .kpi:first-child b{
+ font-size:clamp(44px,5.6vw,60px);
+ line-height:1.05;
+ font-variant-numeric:tabular-nums;
+}
+
 #main .kpis.ux36-dashboard > #kana02PatientActions{
  display:grid!important;
  grid-template-columns:repeat(2,minmax(0,1fr));
