@@ -1,0 +1,12 @@
+/* UX35: alert colors are confined to the two existing patient-list buttons. */
+#kana02OpenBatch.ux35-needs-attention,
+#ux30Open.ux35-needs-attention{
+ background:#b91c1c!important;
+ border-color:#991b1b!important;
+ color:#fff!important;
+}
+#kana02OpenBatch.ux35-needs-attention:focus-visible,
+#ux30Open.ux35-needs-attention:focus-visible{
+ outline:3px solid #f59e0b;
+ outline-offset:2px;
+}
