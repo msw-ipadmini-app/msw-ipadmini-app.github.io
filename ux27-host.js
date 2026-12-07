@@ -13,6 +13,14 @@
    if(noteWriteBusy||maintenanceAction||resetInProgress||!key||!state||!selectedPatient)return false;
    noteWriteBusy=true;return true;
   },
-  endNote:()=>{noteWriteBusy=false;}
+  endNote:()=>{noteWriteBusy=false;},
+  // UX37: optional safe edit on the daily round-note list. No modal patient is open.
+  beginDailyEdit:()=>{
+   if(noteWriteBusy||maintenanceAction||resetInProgress||!key||!state||
+      document.hidden||document.getElementById('modal')||
+      !document.getElementById('ux27Daily'))return false;
+   noteWriteBusy=true;return true;
+  },
+  endDailyEdit:()=>{noteWriteBusy=false;}
  });
 })();
