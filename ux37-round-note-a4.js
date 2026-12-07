@@ -106,9 +106,12 @@ function onePageFit(){
 function refreshFit(){
  const button=$('ux37PrintNow'),status=$('ux37Status'),paper=$('ux37Paper');
  if(!button||!status||!paper)return;
- const fit=onePageFit();
+ const hasNotes=Boolean(paper.querySelector('tbody tr'));
+ const fit=hasNotes&&onePageFit();
  button.disabled=!fit;
- if(!fit){
+ if(!hasNotes){
+  status.textContent='この日付には保存済みの回診メモがありません。日付を変更して選択できます。';
+ }else if(!fit){
   status.textContent='A4・1枚に全文が収まりません。内容を省略せず、印刷を停止しています。対象の日付・メモを確認してください。';
  }else{
   status.textContent='A4縦1枚に収まる想定です（文字サイズ '+paper.dataset.fit+'pt）。印刷前に内容・ページ数を確認してください。';
@@ -118,7 +121,6 @@ function openPreview(dayOverride){
  const day=typeof dayOverride==='string'?dayOverride:chosenDay();
  if(!active()||!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
  const groups=grouped(day);
- if(!groups.length){alert('選択した日付には保存済みの回診メモがありません。');return;}
  clearPreview();
  const panel=element('section','ux37-overlay');
  panel.id='ux37Overlay';panel.dataset.day=day;
@@ -143,10 +145,6 @@ function openPreview(dayOverride){
  picker.onchange=()=>{
   if(picker.value===day)return;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(picker.value)){picker.value=day;return;}
-  if(!grouped(picker.value).length){
-   $('ux37Status').textContent='選択した日付には保存済みの回診メモがありません。';
-   picker.value=day;return;
-  }
   openPreview(picker.value);
  };
  print.onclick=printPage;
@@ -154,6 +152,7 @@ function openPreview(dayOverride){
 }
 function printPage(){
  if(!overlay||!active()||!$('ux37Paper')?.dataset.fit||
+    !overlay.querySelector('tbody tr')||
     overlay.dataset.day!==chosenDay())return;
  if(!onePageFit()){refreshFit();return;}
  if(!$('ux37PageRule')){
