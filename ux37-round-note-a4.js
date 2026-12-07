@@ -175,6 +175,15 @@ document.addEventListener('visibilitychange',()=>{
   if(!document.body.classList.contains('ux37-printing'))clearPreview();
  }else if(!host.unlocked())clearPreview();
 });
+// The core app may lock automatically while a preview is open. Never let
+// a temporary print page remain visible on top of the PIN lock screen.
+const appRoot=$('app');
+if(appRoot&&typeof MutationObserver!=='undefined'){
+ const lockWatcher=new MutationObserver(()=>{
+  if(overlay&&!host.unlocked())clearPreview();
+ });
+ lockWatcher.observe(appRoot,{childList:true});
+}
 window.addEventListener('pagehide',clearPreview);
 window.addEventListener('focus',()=>{if(overlay&&!host.unlocked())clearPreview();});
 })();
