@@ -7,7 +7,7 @@
 if(window.__MSW_UX37_PRINT__||!window.UX27Host)return;
 window.__MSW_UX37_PRINT__=true;
 const host=window.UX27Host, TYPE='回診メモ';
-let overlay=null,printTicket=0;
+let overlay=null,printTicket=0,editor=null,editBusy=false;
 const $=id=>document.getElementById(id);
 function dayOf(iso){
  const d=new Date(iso);
@@ -15,8 +15,10 @@ function dayOf(iso){
  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function chosenDay(){
+ if(overlay?.dataset.day)return overlay.dataset.day;
  const value=$('ux27Date')?.value||'';
- return /^\d{4}-\d{2}-\d{2}$/.test(value)?value:'';
+ if(/^\d{4}-\d{2}-\d{2}$/.test(value))return value;
+ return dayOf(new Date().toISOString());
 }
 function active(){return host.unlocked()&&!document.hidden;}
 function element(tag,className,text){
@@ -34,16 +36,18 @@ function grouped(day){
   return {patient,notes};
  }).filter(row=>row.notes.length);
 }
-function ensurePrintButton(){
+function ensureMainPrintButton(){
  if(!active())return;
- const daily=$('ux27Daily'),header=daily?.querySelector('.ux27-daily-head');
- if(!header||$('ux37Open'))return;
- const button=element('button','btn secondary','🖨 A4・1枚印刷');
- button.type='button';button.id='ux37Open';
- const back=$('ux27Back');
- if(back&&back.parentElement===header)header.insertBefore(button,back);
- else header.appendChild(button);
- button.onclick=openPreview;
+ const normal=$('print'),fourup=$('printFourup');
+ if(!normal||!normal.isConnected||$('ux37MainPrint'))return;
+ const button=element('button','btn secondary','回診メモ印刷');
+ button.type='button';button.id='ux37MainPrint';
+ button.setAttribute('aria-label','指定日の回診メモをA4・1枚で印刷');
+ button.onclick=()=>openPreview();
+ // UX07 installed a separate 4-up button after the approved patient-list print.
+ // Replace ONLY that button: its old event listener is removed with its node.
+ if(fourup&&fourup.parentElement===normal.parentElement)fourup.replaceWith(button);
+ else normal.insertAdjacentElement('afterend',button);
 }
 function clearPreview(){
  printTicket++;
@@ -110,9 +114,9 @@ function refreshFit(){
   status.textContent='A4縦1枚に収まる想定です（文字サイズ '+paper.dataset.fit+'pt）。印刷前に内容・ページ数を確認してください。';
  }
 }
-function openPreview(){
- const day=chosenDay();
- if(!active()||!day)return;
+function openPreview(dayOverride){
+ const day=typeof dayOverride==='string'?dayOverride:chosenDay();
+ if(!active()||!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
  const groups=grouped(day);
  if(!groups.length){alert('選択した日付には保存済みの回診メモがありません。');return;}
  clearPreview();
@@ -123,15 +127,28 @@ function openPreview(){
  panel.setAttribute('aria-label','回診メモ A4印刷プレビュー');
  const toolbar=element('div','ux37-toolbar');
  const caption=element('strong','','回診メモ A4・1枚プレビュー');
+ const label=element('label','ux37-date-label','対象日付');
+ const picker=element('input','ux37-date-picker');
+ picker.type='date';picker.value=day;picker.id='ux37PrintDate';
+ label.appendChild(picker);
  const print=element('button','btn','iPad標準印刷');
  print.type='button';print.id='ux37PrintNow';print.disabled=true;
  const close=element('button','btn secondary','閉じる');close.type='button';close.id='ux37Close';
- toolbar.append(caption,print,close);
+ toolbar.append(caption,label,print,close);
  const info=element('p','ux37-status','1ページに収まるか確認しています…');info.id='ux37Status';
  const scroll=element('div','ux37-scroll');scroll.appendChild(buildPaper(day,groups));
  panel.append(toolbar,info,scroll);
  document.body.appendChild(panel);overlay=panel;
  close.onclick=clearPreview;
+ picker.onchange=()=>{
+  if(picker.value===day)return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(picker.value)){picker.value=day;return;}
+  if(!grouped(picker.value).length){
+   $('ux37Status').textContent='選択した日付には保存済みの回診メモがありません。';
+   picker.value=day;return;
+  }
+  openPreview(picker.value);
+ };
  print.onclick=printPage;
  requestAnimationFrame(()=>requestAnimationFrame(refreshFit));
 }
@@ -153,37 +170,186 @@ function printPage(){
   catch(_){document.body.classList.remove('ux37-printing');$('ux37PageRule')?.remove();alert('印刷画面を開けませんでした。');}
  },240)));
 }
+// Edits are made only to pre-existing saved round notes, never to new drafts.
+// Store previous text as an additive per-note revision record.
+const MAX_NOTE_LENGTH=1500;
+function sameMemoItems(patient,day){
+ return (Array.isArray(patient.notes)?patient.notes:[])
+  .filter(note=>note&&note.type===TYPE&&typeof note.text==='string'&&
+    Number.isFinite(Date.parse(note.at||''))&&dayOf(note.at)===day)
+  .sort((a,b)=>String(b.at).localeCompare(String(a.at))).reverse();
+}
+function installEditButtons(){
+ if(!active())return;
+ const daily=$('ux27Daily'),day=$('ux27Date')?.value;
+ if(!daily||!/^\d{4}-\d{2}-\d{2}$/.test(day))return;
+ for(const group of daily.querySelectorAll('.ux27-group')){
+  const patientButton=group.querySelector('.ux27-patient[data-ux27-id]');
+  const patient=host.activePatients().find(p=>String(p.id)===patientButton?.dataset.ux27Id);
+  if(!patient)continue;
+  const notes=sameMemoItems(patient,day),entries=[...group.querySelectorAll('.ux27-entry')];
+  // Fail closed if UX27's presentation and stored notes don't align.
+  if(notes.length!==entries.length)continue;
+  entries.forEach((entry,index)=>{
+   if(entry.querySelector('.ux37-edit-note'))return;
+   const content=entry.querySelector(':scope > div');
+   if(!content)return;
+   const note=notes[index];
+   const button=element('button','ux37-edit-note','✎ 編集');
+   button.type='button';button.setAttribute('aria-label','この回診メモの内容を編集');
+   button.onclick=event=>{event.preventDefault();event.stopPropagation();openEdit(patient,note,entry);};
+   entry.appendChild(button);
+   if(Array.isArray(note.ux37EditHistory)&&note.ux37EditHistory.length){
+    entry.appendChild(element('span','ux37-edited','編集済み'));
+   }
+  });
+ }
+}
+function clearEditor(force=false){
+ if(!editor)return;
+ if(editBusy&&!force)return;
+ editor.node.remove();
+ editor=null;
+}
+function openEdit(patient,note,entry){
+ if(!active()||editor||editBusy||!$('ux27Daily')||$('modal')||overlay)return;
+ if(!host.activePatients().includes(patient)||!patient.notes?.includes(note))return;
+ const original=String(note.text??'');
+ const pane=element('section','ux37-edit-overlay');
+ pane.id='ux37EditOverlay';pane.setAttribute('role','dialog');
+ pane.setAttribute('aria-modal','true');pane.setAttribute('aria-label','回診メモを編集');
+ const sheet=element('div','ux37-edit-sheet');
+ const title=element('h2','','回診メモを編集');
+ const stamp=new Date(note.at);
+ const time=Number.isFinite(stamp.getTime())?
+  stamp.toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'日時不明';
+ const desc=element('p','ux37-edit-meta',
+  String(patient.data?.['ベッド番号']||'未配置')+'　'+
+  String(patient.data?.['氏名']||'氏名未入力')+'　'+time);
+ const input=element('textarea','ux37-edit-textarea');
+ input.id='ux37EditText';input.maxLength=MAX_NOTE_LENGTH;
+ input.value=original;input.rows=7;
+ const status=element('p','ux37-edit-status','元の記録日時は変わりません。修正前の文章も履歴に残ります。');
+ status.id='ux37EditStatus';status.setAttribute('role','status');
+ const history=element('details','ux37-edit-history');
+ if(Array.isArray(note.ux37EditHistory)&&note.ux37EditHistory.length){
+  history.appendChild(element('summary','','以前の内容を確認（'+note.ux37EditHistory.length+'件）'));
+  for(const item of note.ux37EditHistory){
+   const when=typeof item?.changedAt==='string'?new Date(item.changedAt):null;
+   const whenText=when&&Number.isFinite(when.getTime())?
+    when.toLocaleString('ja-JP'):'編集日時不明';
+   const block=element('div','ux37-edit-history-entry');
+   block.appendChild(element('strong','',whenText+' に修正'));
+   block.appendChild(element('p','',typeof item?.text==='string'?item.text:''));
+   history.appendChild(block);
+  }
+ }
+ const actions=element('div','ux37-edit-actions');
+ const save=element('button','btn','変更を保存');
+ const cancel=element('button','btn secondary','キャンセル');
+ save.type='button';save.id='ux37EditSave';
+ cancel.type='button';cancel.id='ux37EditCancel';
+ actions.append(save,cancel);
+ sheet.append(title,desc,input,status,history,actions);
+ pane.appendChild(sheet);
+ document.body.appendChild(pane);
+ editor={node:pane,patient,note,entry,original,input,status,save,cancel,composing:false};
+ input.addEventListener('compositionstart',()=>{if(editor?.node===pane)editor.composing=true;});
+ input.addEventListener('compositionend',()=>{if(editor?.node===pane)editor.composing=false;});
+ cancel.onclick=()=>clearEditor();
+ save.onclick=()=>{void saveEdit();};
+ input.focus({preventScroll:true});
+}
+async function saveEdit(){
+ const context=editor;
+ if(!context||editBusy)return;
+ const {note,patient,original,input,status,save,cancel,entry}=context;
+ const text=input.value.trim();
+ if(context.composing){status.textContent='日本語の変換を確定してから保存してください。';return;}
+ if(!text){status.textContent='空欄のまま保存することはできません。';return;}
+ if(text.length>MAX_NOTE_LENGTH){status.textContent='1500文字以内で入力してください。';return;}
+ if(text===original){clearEditor();return;}
+ if(!active()||!$('ux27Daily')||$('modal')||!host.activePatients().includes(patient)||
+    !patient.notes?.includes(note)||note.text!==original){
+  status.textContent='保存前に記録の状態が変わりました。変更せず中止してください。';return;
+ }
+ if(typeof host.beginDailyEdit!=='function'||!host.beginDailyEdit()){
+  status.textContent='ほかの保存処理が実行中です。再度お試しください。';return;
+ }
+ editBusy=true;save.disabled=true;cancel.disabled=true;input.readOnly=true;
+ status.textContent='既存の暗号化保存機構で保存しています…';
+ const prior=note.ux37EditHistory,history=Array.isArray(prior)?prior.slice():[];
+ const newVersion={changedAt:new Date().toISOString(),text:original};
+ note.ux37EditHistory=[...history,newVersion];note.text=text;
+ try{
+  await host.save();
+  if(!host.unlocked()){clearEditor(true);return;}
+  if(entry.isConnected){
+   const display=entry.querySelector(':scope > div');
+   if(display)display.textContent=text;
+   if(!entry.querySelector('.ux37-edited'))entry.appendChild(element('span','ux37-edited','編集済み'));
+  }
+  clearEditor(true);
+ }catch(error){
+  note.text=original;
+  if(prior===undefined)delete note.ux37EditHistory;
+  else note.ux37EditHistory=prior;
+  if(editor===context){
+   status.textContent='保存に失敗しました。編集内容を残しています。再度お試しください。';
+  }
+ }finally{
+  host.endDailyEdit();
+  editBusy=false;
+  if(editor===context){save.disabled=false;cancel.disabled=false;input.readOnly=false;}
+ }
+}
+let installQueued=false;
+function scheduleControls(){
+ if(installQueued)return;
+ installQueued=true;
+ queueMicrotask(()=>{
+  installQueued=false;
+  try{ensureMainPrintButton();installEditButtons();}catch(_){/* optional controls cannot block patients */}
+ });
+}
+const mainRoot=$('main');
+if(mainRoot&&typeof MutationObserver!=='undefined'){
+ const observer=new MutationObserver(scheduleControls);
+ observer.observe(mainRoot,{childList:true,subtree:true});
+}
 document.addEventListener('click',event=>{
  const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
- if(target?.closest?.('#ux27OpenDaily'))requestAnimationFrame(ensurePrintButton);
+ if(target?.closest?.('#ux27OpenDaily'))requestAnimationFrame(scheduleControls);
 },true);
 document.addEventListener('change',event=>{
- if(event.target?.id==='ux27Date')requestAnimationFrame(ensurePrintButton);
+ if(event.target?.id==='ux27Date')requestAnimationFrame(scheduleControls);
 },true);
 const originalRender=window.renderPatients;
 if(typeof originalRender==='function'){
  window.renderPatients=function(...args){
-  clearPreview();
+  clearPreview();clearEditor(true);
   const result=originalRender.apply(this,args);
-  requestAnimationFrame(ensurePrintButton);
+  scheduleControls();
   return result;
  };
 }
+scheduleControls();
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
   // Avoid wiping the print source during Safari's native print preview.
   if(!document.body.classList.contains('ux37-printing'))clearPreview();
- }else if(!host.unlocked())clearPreview();
+  clearEditor(true);
+ }else if(!host.unlocked()){clearPreview();clearEditor(true);}
 });
 // The core app may lock automatically while a preview is open. Never let
 // a temporary print page remain visible on top of the PIN lock screen.
 const appRoot=$('app');
 if(appRoot&&typeof MutationObserver!=='undefined'){
  const lockWatcher=new MutationObserver(()=>{
-  if(overlay&&!host.unlocked())clearPreview();
+  if(!host.unlocked()){if(overlay)clearPreview();if(editor)clearEditor(true);}
  });
  lockWatcher.observe(appRoot,{childList:true});
 }
-window.addEventListener('pagehide',clearPreview);
-window.addEventListener('focus',()=>{if(overlay&&!host.unlocked())clearPreview();});
+window.addEventListener('pagehide',()=>{clearPreview();clearEditor(true);});
+window.addEventListener('focus',()=>{if(!host.unlocked()){clearPreview();clearEditor(true);}});
 })();
