@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261207-ux37-round-notes-edit-v3';
+const CACHE=CACHE_PREFIX+'20261208-ux38-field-colors-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -70,6 +70,8 @@ const ASSETS=[
   './ux36-patient-list-controls.js?v=ux36-fix04-20261204-v5',
   './ux37-round-note-a4.css?v=ux37-fix01-20261207-v3',
   './ux37-round-note-a4.js?v=ux37-fix01-20261207-v3',
+  './ux38-patient-completeness.css?v=ux38-20261208-v1',
+  './ux38-patient-completeness.js?v=ux38-20261208-v1',
   './ux35-reminder-button-colors.css?v=ux35-20261204-v1',
   './ux32-unplaced-tray-display.js?v=ux32-tray-only-20261202-v2',
   './ux32-unplaced-tray-display.css?v=ux32-tray-only-20261202-v2',
