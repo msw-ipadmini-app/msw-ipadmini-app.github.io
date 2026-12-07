@@ -41,6 +41,55 @@
 #ux37Overlay .ux37-time{flex:0 0 10mm;font-size:.83em}
 #ux37Overlay .ux37-content{flex:1;min-width:0;white-space:pre-wrap}
 #ux37Overlay .ux37-footer{font-size:.75em;margin:3mm 0 0}
+
+/* UX37-FIX01: same-place print button and editable daily round notes. */
+#main #ux37MainPrint{white-space:normal}
+#ux37Overlay .ux37-date-label{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700}
+#ux37Overlay .ux37-date-picker{
+ width:155px;min-height:38px;box-sizing:border-box;padding:5px;
+ border:1px solid #9db9c7;border-radius:7px;font-size:16px;color:#123d51;
+}
+#ux27Daily .ux27-entry{grid-template-columns:54px minmax(0,1fr) auto;}
+#ux27Daily .ux27-entry > time{grid-column:1;}
+#ux27Daily .ux27-entry > div:first-of-type{grid-column:2;min-width:0}
+#ux27Daily .ux37-edit-note{
+ grid-column:3;align-self:start;padding:7px 9px;min-height:36px;
+ border:1px solid #aacad7;border-radius:7px;background:#e9f6ff;
+ color:#174e63;font-size:13px;font-weight:700;white-space:nowrap;
+}
+#ux27Daily .ux37-edited{grid-column:2/span 2;font-size:11px;color:#526c7d}
+#ux37EditOverlay{
+ position:fixed;inset:0;z-index:210100;overflow:auto;box-sizing:border-box;
+ display:flex;align-items:center;justify-content:center;
+ padding:16px;background:#162c36d9;
+ font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+}
+#ux37EditOverlay .ux37-edit-sheet{
+ width:min(580px,100%);max-height:calc(100vh - 32px);overflow:auto;
+ background:#fff;color:#152e3c;border-radius:12px;padding:15px;
+ box-sizing:border-box;box-shadow:0 8px 24px #0003;
+}
+#ux37EditOverlay h2{font-size:18px;margin:0 0 7px}
+#ux37EditOverlay .ux37-edit-meta{font-size:12px;margin:0 0 9px;line-height:1.5}
+#ux37EditOverlay .ux37-edit-textarea{
+ display:block;width:100%;box-sizing:border-box;resize:vertical;
+ min-height:150px;padding:10px;border-radius:8px;border:1px solid #9dbbc8;
+ color:#172e3c;background:#fff;font-size:16px;line-height:1.5;
+}
+#ux37EditOverlay .ux37-edit-status{font-size:12px;line-height:1.45;margin:8px 0;color:#365668}
+#ux37EditOverlay .ux37-edit-history{font-size:12px;line-height:1.5}
+#ux37EditOverlay .ux37-edit-history summary{cursor:pointer;padding:7px 0;font-weight:700}
+#ux37EditOverlay .ux37-edit-history-entry{border-top:1px solid #d7e5eb;padding:7px 0}
+#ux37EditOverlay .ux37-edit-history-entry p{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#ux37EditOverlay .ux37-edit-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+#ux37EditOverlay .ux37-edit-actions button{min-height:44px}
+#ux37EditOverlay .ux37-edit-actions button:disabled{opacity:.55}
+@media (max-width:520px){
+ #ux27Daily .ux27-entry{grid-template-columns:44px minmax(0,1fr) auto;gap:5px;}
+ #ux27Daily .ux37-edit-note{padding:6px;min-height:36px}
+ #ux37EditOverlay{align-items:flex-start}
+}
+
 @media print{
  body.ux37-printing > *:not(#ux37Overlay){display:none!important}
  body.ux37-printing #ux37Overlay{
