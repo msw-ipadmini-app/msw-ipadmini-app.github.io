@@ -1,0 +1,65 @@
+/* UX37: isolated round-note print preview; other print functions unchanged. */
+#ux37Overlay{
+ position:fixed;inset:0;z-index:210000;overflow:auto;
+ background:rgba(18,32,42,.9);padding:12px;box-sizing:border-box;
+ font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+ color:#111;
+}
+#ux37Overlay .ux37-toolbar{
+ display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+ background:#fff;padding:10px;border-radius:10px;max-width:790px;margin:0 auto 8px;
+}
+#ux37Overlay .ux37-toolbar strong{margin-right:auto;font-size:14px}
+#ux37Overlay .ux37-status{
+ background:#fff;border-radius:8px;max-width:790px;margin:0 auto 8px;
+ padding:8px 10px;font-size:12px;box-sizing:border-box;
+}
+#ux37Overlay .ux37-scroll{overflow:auto;max-width:100%;margin:0 auto;padding-bottom:20px;}
+#ux37Overlay .ux37-paper{
+ width:190mm;box-sizing:border-box;margin:0 auto;padding:0;
+ background:#fff;color:#111;box-shadow:0 3px 20px #0005;
+ font-size:11pt;line-height:1.25;
+}
+#ux37Overlay .ux37-paper h1{font-size:1.45em;line-height:1.2;margin:0 0 3mm;font-weight:800}
+#ux37Overlay .ux37-meta{margin:0 0 3mm;font-size:.85em}
+#ux37Overlay .ux37-table{
+ width:100%;border-collapse:collapse;table-layout:fixed;
+ color:#111;font-size:1em;line-height:1.22;
+}
+#ux37Overlay .ux37-table th,
+#ux37Overlay .ux37-table td{
+ padding:1.3mm 1mm;border:1px solid #666;vertical-align:top;
+ overflow-wrap:anywhere;word-break:normal;
+}
+#ux37Overlay .ux37-table th{background:#f1f1f1;font-weight:700;text-align:left}
+#ux37Overlay .ux37-table th:nth-child(1){width:12%}
+#ux37Overlay .ux37-table th:nth-child(2){width:22%}
+#ux37Overlay .ux37-table th:nth-child(3){width:66%}
+#ux37Overlay .ux37-bed,#ux37Overlay .ux37-name{font-weight:600}
+#ux37Overlay .ux37-entry{display:flex;gap:2mm;white-space:pre-wrap;overflow-wrap:anywhere}
+#ux37Overlay .ux37-entry+.ux37-entry{margin-top:2mm;padding-top:1mm;border-top:1px dotted #bbb}
+#ux37Overlay .ux37-time{flex:0 0 10mm;font-size:.83em}
+#ux37Overlay .ux37-content{flex:1;min-width:0;white-space:pre-wrap}
+#ux37Overlay .ux37-footer{font-size:.75em;margin:3mm 0 0}
+@media print{
+ body.ux37-printing > *:not(#ux37Overlay){display:none!important}
+ body.ux37-printing #ux37Overlay{
+  display:block!important;position:static!important;inset:auto!important;
+  overflow:visible!important;background:#fff!important;margin:0!important;
+  padding:0!important;width:auto!important;height:auto!important;
+ }
+ body.ux37-printing #ux37Overlay .ux37-toolbar,
+ body.ux37-printing #ux37Overlay .ux37-status{display:none!important}
+ body.ux37-printing #ux37Overlay .ux37-scroll{
+  display:block!important;overflow:visible!important;max-width:none!important;
+  margin:0!important;padding:0!important;
+ }
+ body.ux37-printing #ux37Overlay .ux37-paper{
+  display:block!important;width:190mm!important;max-width:none!important;
+  margin:0!important;padding:0!important;box-shadow:none!important;
+ }
+ body.ux37-printing #ux37Overlay .ux37-table tr{break-inside:avoid;page-break-inside:avoid}
+ body.ux37-printing #ux37Overlay .ux37-table th{
+  background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact
+ }
+}
