@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261207-ux37-round-notes-v2';
+const CACHE=CACHE_PREFIX+'20261207-ux37-round-notes-edit-v3';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -57,7 +57,7 @@ const ASSETS=[
   './ux17-hide-reference-panel.css?v=ux17-20261118-v1',
   './ux10-fixed-tray-drag.css?v=ux11-longpress-20261111-v1',
   './ux27-integration.css?v=ux27-failopen-20261127-v2',
-  './ux27-host.js?v=ux27-failopen-20261127-v2',
+  './ux27-host.js?v=ux37-edit-20261207-v1',
   './ux27-integration.js?v=ux27-native-voice-one-tap-20261128-v1',
   './ux28-bed-arrows.css?v=ux28-arrows-20261128-v2',
   './ux28-bed-arrows.js?v=ux28-arrows-20261128-v2',
@@ -68,8 +68,8 @@ const ASSETS=[
   './ux35-reminder-button-colors.js?v=ux35-20261204-v1',
   './ux36-patient-list-controls.css?v=ux36-fix03-20261204-v4',
   './ux36-patient-list-controls.js?v=ux36-fix04-20261204-v5',
-  './ux37-round-note-a4.css?v=ux37-20261207-v2',
-  './ux37-round-note-a4.js?v=ux37-20261207-v2',
+  './ux37-round-note-a4.css?v=ux37-fix01-20261207-v3',
+  './ux37-round-note-a4.js?v=ux37-fix01-20261207-v3',
   './ux35-reminder-button-colors.css?v=ux35-20261204-v1',
   './ux32-unplaced-tray-display.js?v=ux32-tray-only-20261202-v2',
   './ux32-unplaced-tray-display.css?v=ux32-tray-only-20261202-v2',
