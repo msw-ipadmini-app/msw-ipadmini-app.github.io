@@ -1,0 +1,21 @@
+/* UX38: no printing changes; only live patient bed cards, never ID-missing red. */
+@media screen {
+ #patientList .bed-slot.occupied-bed.ux38-info-missing:not(.duplicate-bed):not(.id-missing-bed){
+  position:relative;
+  border:2px solid #8156c5!important;
+ }
+ #patientList .bed-slot.occupied-bed.ux38-info-missing:not(.duplicate-bed):not(.id-missing-bed):not(.santherese-bed):not(.surveyed-bed){
+  background:#f1eaff!important;
+ }
+ #patientList .bed-slot.occupied-bed.ux38-info-missing>.bed-line{
+  padding-right:34px;
+ }
+ #patientList .ux38-missing-label{
+  position:absolute;top:2px;right:2px;z-index:2;
+  box-sizing:border-box;max-width:48px;padding:2px 3px;
+  border-radius:4px;border:1px solid #d3c1ef;
+  background:#f9f5ff;color:#623b9b;
+  font-size:clamp(8px,1.1vw,10px)!important;
+  line-height:1.2;font-weight:800;white-space:nowrap;
+ }
+}
