@@ -24,6 +24,16 @@ let micPrefix='',micFinal='',micDraft='',micError='';
 let noteSaving=false;
 // Use Safari/iPad native Web Speech recognition; no custom recognizer or app upload.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+const UX39_MIC_ICON="<svg class=\"ux39-mic-svg\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"24\" cy=\"24\" r=\"21.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\"/><rect x=\"19\" y=\"10.4\" width=\"10\" height=\"20.7\" rx=\"5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.45\"/><path d=\"M14.5 23.2v2a9.5 9.5 0 0 0 19 0v-2M24 34.8v5.1M18.5 39.9h11\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2.5\"/><circle cx=\"24\" cy=\"20.4\" r=\"3.25\" fill=\"#ef3340\"/></svg>";
+function ux39SetMicState(state='idle'){
+ const button=$('ux27Start');if(!button)return;
+ button.dataset.micState=state;
+ button.setAttribute('aria-pressed',state==='active'||state==='stopping'?'true':'false');
+ const label=button.querySelector('.ux39-voice-label');
+ if(label)label.textContent=state==='active'?'REC':state==='stopping'?'停止中…':'音声入力';
+ button.setAttribute('aria-label',state==='active'?'音声認識中。タップして停止':state==='stopping'?'音声認識を停止しています':'音声入力を開始');
+ button.disabled=!SR||state==='stopping';
+}
 
 function panelMarkup(patient){
  const notes=notesFor(patient),latest=notes[0],older=notes.slice(1);
@@ -33,10 +43,9 @@ function panelMarkup(patient){
    '<div class="ux27-latest"><strong>最新の記録</strong>'+
    (latest?'<time>'+escape(dateLabel(latest.at)+' '+clock(latest.at))+'</time><div>'+escape(latest.text)+'</div>':'<p>まだ回診メモはありません。</p>')+'</div>'+
    '<label for="ux27Text">新しい回診メモ</label><textarea id="ux27Text" rows="3" maxlength="'+MAX+'" placeholder="回診メモを入力してください"></textarea>'+
-   '<div class="ux27-controls"><button id="ux27Start" type="button" class="btn secondary" '+(!SR?'disabled':'')+' aria-pressed="false">🎤 音声入力</button>'+
-   '<button type="button" id="ux27Stop" class="btn secondary" disabled>■ 停止</button>'+
+   '<div class="ux27-controls ux39-controls"><button id="ux27Start" type="button" class="btn ux39-voice-button" '+(!SR?'disabled':'')+' aria-pressed="false" aria-label="音声入力を開始" data-mic-state="idle"><span class="ux39-icon-wrap" aria-hidden="true">'+UX39_MIC_ICON+'</span><span class="ux39-voice-label">音声入力</span></button>'+ 
    '<button type="button" id="ux27Save" class="btn">記録を追加</button></div>'+
-   '<p id="ux27Status" class="ux27-status" role="status" aria-live="polite">'+(SR?'🎤を押すと音声入力開始。音声はSafari側で外部処理される可能性があります。個人情報・患者情報は話さず、内容を確認して保存してください。':'この端末では音声認識を利用できません。文字入力は引き続き使えます。')+'</p>'+
+   '<p id="ux27Status" class="ux27-status" role="status" aria-live="polite">'+(SR?'丸枠マイクは1回タップで開始・再タップで停止。患者情報を音声入力する場合は、機内モードでWi-Fi・モバイル通信を切ってください。通信中は外部処理の可能性があります。文章を確認して保存してください。':'この端末では音声認識を利用できません。文字入力は引き続き使えます。')+'</p>'+
    '<details id="ux27History"><summary>過去の回診メモを見る（'+older.length+'件）</summary>'+
    '<div class="ux27-history-list">'+(history||'<p>過去のメモはありません。</p>')+'</div></details></section>';
 }
@@ -49,8 +58,7 @@ function abortMic(clearPartial=true){
  recognizer=null;speechPatient=null;
  try{r.abort()}catch(_){}
  if(box)box.readOnly=false;
- if($('ux27Start')){$('ux27Start').disabled=!SR;$('ux27Start').textContent='🎤 音声入力';$('ux27Start').setAttribute('aria-pressed','false');}
- if($('ux27Stop'))$('ux27Stop').disabled=true;
+ ux39SetMicState('idle');
  if($('ux27Save'))$('ux27Save').disabled=false;
 }
 function onMicStart(patient){
@@ -58,15 +66,15 @@ function onMicStart(patient){
  if(!window.isSecureContext){message('安全なHTTPS接続が必要です。','error');return;}
  let r;try{r=new SR()}catch(e){message('音声認識を開始できません。','error');return;}
  if('processLocally' in r)r.processLocally=true; // Prefer on-device recognition if supported.
- r.lang='ja-JP';r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+ r.lang='ja-JP';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
  const box=$('ux27Text');
  micPrefix=box.value.trim();micFinal='';micDraft='';micError='';
  speechPatient=patient;recognizer=r;
  box.readOnly=true;
- $('ux27Start').disabled=true;$('ux27Start').setAttribute('aria-pressed','true');
- $('ux27Stop').disabled=false;$('ux27Save').disabled=true;
- message('マイクの利用を開始します。架空の業務メモだけを話してください。','info');
- r.onstart=()=>{if(recognizer!==r)return;message('音声を認識中。終了するときは「停止」を押してください。','active')};
+ ux39SetMicState('active');
+ $('ux27Save').disabled=true;
+ message('通信を切った状態で音声入力を行い、認識内容を確認してください。','info');
+ r.onstart=()=>{if(recognizer!==r)return;message('音声認識中。同じ丸枠マイクを再タップすると停止します。','active')};
  r.onresult=e=>{
   if(recognizer!==r)return;
   if(!host.unlocked()||host.getPatient()!==patient){abortMic();return;}
@@ -86,17 +94,24 @@ function onMicStart(patient){
   recognizer=null;speechPatient=null;
   box.readOnly=false;
   const result=[micPrefix,micFinal,micDraft].filter(Boolean).join('\n');box.value=result;
-  $('ux27Start').disabled=false;$('ux27Start').setAttribute('aria-pressed','false');
-  $('ux27Stop').disabled=true;$('ux27Save').disabled=false;
+  ux39SetMicState('idle');$('ux27Save').disabled=false;
   message(micFinal||micDraft?'文字起こしが完了しました。確認して保存してください。':'音声を認識できませんでした。',micFinal||micDraft?'ok':'info');
  };
  try{r.start()}catch(e){abortMic();message('開始できませんでした：'+String(e?.name||'不明'),'error');}
 }
 function bindPanel(patient){
- const start=$('ux27Start'),stop=$('ux27Stop'),save=$('ux27Save');
- if(!start||!stop||!save)return;
- start.onclick=()=>onMicStart(patient);
- stop.onclick=()=>{if(!recognizer)return;stop.disabled=true;message('音声を終了しています…');try{recognizer.stop()}catch(e){abortMic();message('停止できませんでした。','error')}};
+ const start=$('ux27Start'),save=$('ux27Save');
+ if(!start||!save)return;
+ start.onclick=()=>{
+  if(recognizer){
+   if(start.dataset.micState==='stopping')return;
+   ux39SetMicState('stopping');
+   message('音声認識を終了しています…','info');
+   try{recognizer.stop()}catch(e){abortMic();message('停止できませんでした。','error')}
+   return;
+  }
+  onMicStart(patient);
+ };
  save.onclick=()=>{void saveRoundNote(patient)};
 }
 async function saveRoundNote(patient){
