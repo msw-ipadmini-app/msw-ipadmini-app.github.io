@@ -76,6 +76,24 @@ function update(){
    label.textContent='ID未';label.setAttribute('aria-label','患者ID未入力');
    card.appendChild(label);
   }else if(!absent&&label)label.remove();
+  // UX40: extend the existing UX38 PURPLE completeness rule to unplaced cards.
+  // The existing ID-missing RED state always takes precedence.
+  const missing=!!p&&!absent
+   ?[['主治医','主治医'],['病名','病名'],['市町村','住所']]
+     .filter(([key])=>!String(p.data?.[key]??'').trim()).map(([,name])=>name)
+   :[];
+  const needsInfo=missing.length>0;
+  card.classList.toggle('ux32-info-missing',needsInfo);
+  let infoLabel=card.querySelector('.ux32-info-label');
+  if(needsInfo){
+   if(!infoLabel){
+    infoLabel=document.createElement('span');infoLabel.className='ux32-info-label';
+    infoLabel.textContent='要補完';card.appendChild(infoLabel);
+   }
+   const description='未入力：'+missing.join('・');
+   if(infoLabel.title!==description)infoLabel.title=description;
+   if(infoLabel.getAttribute('aria-label')!==description)infoLabel.setAttribute('aria-label',description);
+  }else if(infoLabel)infoLabel.remove();
  }
  watchClearance();measureClearance();
 }
