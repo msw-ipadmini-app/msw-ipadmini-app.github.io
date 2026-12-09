@@ -35,3 +35,21 @@
 .ux27-empty{padding:27px;text-align:center;background:#f8fbfd;border:1px dashed #bacdd8;border-radius:9px;color:#5d6d7a}
 #ux27OpenDaily{font-weight:700}
 @media(max-width:520px){.ux27-daily{padding:9px}.ux27-daily-head{align-items:flex-start}.ux27-daily-head h2{font-size:17px}.ux27-patient{gap:6px}.ux27-patient span{font-size:11px}.ux27-patient strong{font-size:14px}}
+
+/* UX39 FIX02: centered microphone icon above centered label. */
+/* UX39: original microphone icon and button styling only; no patient data or print styles changed. */
+#modal .ux27-panel .ux39-controls{display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:stretch;gap:8px;width:100%;min-width:0}
+#modal .ux27-panel .ux39-voice-button{--mic-color:#172d35;flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;width:100%;min-height:86px;box-sizing:border-box;padding:9px 10px;border-radius:12px;border:1.5px solid #a5c5c0;background:linear-gradient(180deg,#fff,#f1f8f7);box-shadow:0 2px 5px rgba(17,61,61,.08);color:var(--mic-color);font-weight:800;font-size:16px;line-height:1.25;white-space:normal;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#modal .ux27-panel .ux39-voice-button .ux39-icon-wrap{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;line-height:0}
+#modal .ux27-panel .ux39-voice-button .ux39-mic-svg{width:38px;height:38px;display:block;fill:none}
+#modal .ux27-panel .ux39-voice-button .ux39-voice-label{display:block;flex:0 0 auto;width:100%;min-width:0;max-width:none;overflow-wrap:anywhere;text-align:center;white-space:normal}
+#modal .ux27-panel .ux39-voice-button[data-mic-state="active"]{--mic-color:#ae2232;border-color:#e34b59;background:linear-gradient(180deg,#fff4f5,#ffe5e7);box-shadow:0 0 0 2px rgba(238,54,68,.08),0 2px 7px rgba(191,45,59,.12);color:#a51c2c}
+#modal .ux27-panel .ux39-voice-button[data-mic-state="active"] .ux39-icon-wrap{animation:ux39-mic-pulse 1.4s ease-in-out infinite}
+#modal .ux27-panel .ux39-voice-button[data-mic-state="stopping"]{--mic-color:#90613b;background:#fff4e8;border-color:#d8aa7d;color:#825225;cursor:wait}
+#modal .ux27-panel .ux39-voice-button:focus-visible{outline:3px solid #138f85;outline-offset:3px}
+#modal .ux27-panel .ux39-voice-button:disabled{opacity:.6}
+#modal .ux27-panel .ux39-controls #ux27Save{flex:none;min-width:0;width:100%;min-height:64px;box-sizing:border-box;padding:8px 4px;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#modal .ux27-panel .ux27-status[data-kind="active"]{color:#9a1930;background:#fff0f0}
+@keyframes ux39-mic-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){#modal .ux27-panel .ux39-voice-button[data-mic-state="active"] .ux39-icon-wrap{animation:none}}
+@media(max-width:420px){#modal .ux27-panel .ux39-controls{grid-template-columns:minmax(0,1fr) 96px;gap:6px}#modal .ux27-panel .ux39-voice-button{min-height:82px;padding:8px 6px;font-size:15px}#modal .ux27-panel .ux39-controls #ux27Save{font-size:12px}#modal .ux27-panel .ux39-voice-button .ux39-icon-wrap,#modal .ux27-panel .ux39-voice-button .ux39-mic-svg{width:34px;height:34px}}
