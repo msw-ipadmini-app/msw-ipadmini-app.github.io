@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261209-ux39-onebutton-fix02-v1';
+const CACHE=CACHE_PREFIX+'20261209-ux39-ux33-layout-fix03-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -56,7 +56,7 @@ const ASSETS=[
   './ux21-orientation-guard.js?v=ux21-20261121-v1',
   './ux17-hide-reference-panel.css?v=ux17-20261118-v1',
   './ux10-fixed-tray-drag.css?v=ux11-longpress-20261111-v1',
-  './ux27-integration.css?v=ux39-onebutton-20261209-fix02-v1',
+  './ux27-integration.css?v=ux39-ux33-layout-fix03-20261209-v1',
   './ux27-host.js?v=ux37-edit-20261207-v1',
   './ux27-integration.js?v=ux39-onebutton-20261209-fix02-v1',
   './ux28-bed-arrows.css?v=ux28-arrows-20261128-v2',
