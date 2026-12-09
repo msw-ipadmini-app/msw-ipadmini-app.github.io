@@ -53,3 +53,38 @@
 @keyframes ux39-mic-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 @media(prefers-reduced-motion:reduce){#modal .ux27-panel .ux39-voice-button[data-mic-state="active"] .ux39-icon-wrap{animation:none}}
 @media(max-width:420px){#modal .ux27-panel .ux39-controls{grid-template-columns:minmax(0,1fr) 96px;gap:6px}#modal .ux27-panel .ux39-voice-button{min-height:82px;padding:8px 6px;font-size:15px}#modal .ux27-panel .ux39-controls #ux27Save{font-size:12px}#modal .ux27-panel .ux39-voice-button .ux39-icon-wrap,#modal .ux27-panel .ux39-voice-button .ux39-mic-svg{width:34px;height:34px}}
+
+/* UX39 FIX03: prevent later UX33 side-column flex rules from collapsing mic and stretching Save.
+   Keep selectors inside the existing round memo, with no data/print/recognition changes. */
+@media screen{
+ #modal .ux33-round-column .ux27-panel .ux27-controls.ux39-controls{
+  display:grid;grid-template-columns:minmax(0,1fr) 108px;
+  gap:8px;align-items:stretch;width:100%;min-width:0;
+ }
+ #modal .ux33-round-column .ux27-panel .ux27-controls.ux39-controls #ux27Start{
+  flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;min-width:0;width:100%;min-height:86px;
+  padding:9px 10px;font-size:16px;
+  background:linear-gradient(180deg,#fff,#f1f8f7);
+ }
+ #modal .ux33-round-column .ux27-panel .ux27-controls.ux39-controls #ux27Start[data-mic-state="active"]{
+  background:linear-gradient(180deg,#fff4f5,#ffe5e7);
+ }
+ #modal .ux33-round-column .ux27-panel .ux27-controls.ux39-controls #ux27Start[data-mic-state="stopping"]{
+  background:#fff4e8;
+ }
+ #modal .ux33-round-column .ux27-panel .ux27-controls.ux39-controls #ux27Save{
+  flex:none;min-width:0;width:100%;min-height:64px;padding:8px 4px;font-size:13px;
+ }
+ @media(max-width:420px){
+  #modal .ux33-round-column .ux27-panel .ux27-controls.ux39-controls{
+   grid-template-columns:minmax(0,1fr) 96px;gap:6px;
+  }
+  #modal .ux33-round-column .ux27-panel .ux27-controls.ux39-controls #ux27Start{
+   min-height:82px;padding:8px 6px;font-size:15px;
+  }
+  #modal .ux33-round-column .ux27-panel .ux27-controls.ux39-controls #ux27Save{
+   font-size:12px;
+  }
+ }
+}
