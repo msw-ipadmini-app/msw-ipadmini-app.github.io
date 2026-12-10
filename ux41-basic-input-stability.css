@@ -14,4 +14,9 @@
   max-height:38px!important;
   padding:8px 6px!important;
  }
+ /* UX41 FIX07 proposal: change only diagnosis font size.
+    Height, line-height, padding, focus/scroll and doctor remain unchanged. */
+ #modal #tabbody.basic-fixed-body .basic-information .basic-r3 input[data-field="病名"] {
+  font-size:13px!important;
+ }
 }
