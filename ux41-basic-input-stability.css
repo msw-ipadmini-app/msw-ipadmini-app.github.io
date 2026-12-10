@@ -19,4 +19,10 @@
  #modal #tabbody.basic-fixed-body .basic-information .basic-r3 input[data-field="病名"] {
   font-size:13px!important;
  }
+ /* UX41 FIX08 hypothesis: editing 病名 must not switch the parent
+    viewport from hidden to auto. This is limited to diagnosis focus.
+    Keep the inner .basic-information scrolling and all data bindings. */
+ #modal #tabbody.sheetbody.basic-fixed-body:has(input[data-field="病名"]:focus) {
+  overflow-y:hidden!important;
+ }
 }
