@@ -1,0 +1,15 @@
+/* UX41-FIX12 proposed minimal visual-only fix.
+ * Geometry on production iPad mini: diagnosis/doctor row height increases by 6px
+ * at IME conversion, while neighboring gaps stay at 0px.
+ * Both text inputs are already fixed to 38px by UX41 FIX07.
+ * Keep only that row's box height steady; no field values, events, saves,
+ * photos, patient data, PIN, other rows or print layouts are affected.
+ */
+@media screen and (min-width:691px) {
+ #modal #tabbody.basic-fixed-body.ux33-fix04-ready .basic-information .basic-form-rows > .basic-r3 {
+  box-sizing:border-box!important;
+  height:56px!important;
+  min-height:56px!important;
+  max-height:56px!important;
+ }
+}
