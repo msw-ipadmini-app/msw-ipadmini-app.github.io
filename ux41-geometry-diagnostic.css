@@ -1,0 +1,12 @@
+/* UX41-FIX10: visual diagnostics stay out of the patient layout flow. */
+.ux41-geometry-controls{position:fixed;z-index:210;right:10px;bottom:calc(58px + env(safe-area-inset-bottom));width:min(330px,calc(100vw - 20px));font-family:-apple-system,BlinkMacSystemFont,Meiryo,sans-serif;pointer-events:none}
+.ux41-geometry-controls button,.ux41-geometry-controls .ux41-geometry-panel{pointer-events:auto}
+.ux41-geometry-start{display:block;margin-left:auto;border:1px solid #4b6970;background:#e6f5f2;color:#163f40;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;min-height:30px}
+.ux41-geometry-panel{background:#fff;color:#173033;border:2px solid #416e77;border-radius:9px;padding:9px;box-shadow:0 4px 19px #0003;font-size:11px;line-height:1.45}
+.ux41-geometry-panel[hidden]{display:none!important}
+.ux41-geometry-panel strong{font-size:13px}
+.ux41-geometry-panel p{margin:5px 0}
+.ux41-geometry-log{max-height:170px;overflow-y:auto}
+.ux41-geometry-log>div{padding:4px 0;border-bottom:1px solid #e2e9e8;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ux41-geometry-note{color:#506d70;font-size:10px}
+@media print{.ux41-geometry-controls{display:none!important}}
