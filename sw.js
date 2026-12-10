@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261210-ux41-doctor-diagnosis-input-stable-v1';
+const CACHE=CACHE_PREFIX+'20261210-ux41-fix02-uniform-font-stable-focus-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -71,7 +71,7 @@ const ASSETS=[
   './ux37-round-note-a4.css?v=ux37-fix01-20261207-v3',
   './ux37-round-note-a4.js?v=ux37-fix01-20261207-v3',
   './ux38-patient-completeness.css?v=ux38-20261208-v1',
-  './ux41-basic-input-stability.css?v=ux41-doctor-diagnosis-20261210-v1',
+  './ux41-basic-input-stability.css?v=ux41-fix02-uniform-font-stable-focus-20261210-v1',
   './ux38-patient-completeness.js?v=ux38-20261208-v1',
   './ux35-reminder-button-colors.css?v=ux35-20261204-v1',
   './ux32-unplaced-tray-display.js?v=ux40-unplaced-purple-20261209-v1',
