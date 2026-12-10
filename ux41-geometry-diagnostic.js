@@ -1,4 +1,4 @@
-/* UX41 FIX10: optional read-only geometry diagnosis for iPad Safari/PWA.
+/* UX41 FIX11: anonymous relative geometry diagnosis for iPad Safari/PWA.
  * No patient/field values, textContent reads from patient UI, ID, name, storage,
  * network, clipboard, telemetry, screenshots, or modifications to patient form.
  * Only numeric box geometry and event labels are held in transient JS memory.
@@ -13,10 +13,12 @@
   const modal=document.getElementById('modal');
   const row=root?.querySelector('.basic-r3');
   const next=root?.querySelector('.basic-r2');
+  const below=root?.querySelector('.basic-r5');
   const target=root?.querySelector('input[data-field="病名"]');
   const info=root?.querySelector('.basic-information');
   const status=modal?.querySelector('#patientSaveStatus');
-  if(!modal||!root||!row||!next||!target||!info||modal.dataset.ux41GeoReady==='yes')return;
+  if(!modal||!root||!row||!next||!below||!target||!info||modal.dataset.ux41GeoReady==='yes')return;
+  if(row.nextElementSibling!==next)return; // Only validated UX33 row order.
   if(currentCleanup)currentCleanup();
   modal.dataset.ux41GeoReady='yes';
   const box=document.createElement('div');box.className='ux41-geometry-controls';
@@ -25,12 +27,12 @@
   button.setAttribute('aria-expanded','false');
   const panel=document.createElement('section');panel.className='ux41-geometry-panel';
   panel.hidden=true;panel.setAttribute('aria-label','入力位置診断・匿名数値のみ');
-  const title=document.createElement('strong');title.textContent='UX41 位置診断（数値のみ）';
+  const title=document.createElement('strong');title.textContent='UX41 相対位置診断（数値のみ）';
   const summary=document.createElement('p');summary.textContent='計測を開始してから病名を入力します。';
   const list=document.createElement('div');list.className='ux41-geometry-log';
-  const note=document.createElement('p');note.className='ux41-geometry-note';note.textContent='文字、患者名、ID、薬情、保存内容は取得しません。送信も行いません。';
+  const note=document.createElement('p');note.className='ux41-geometry-note';note.textContent='画面全体の移動は行間最大値に含めません。入力文字や患者IDは取得・送信・保存しません。';
   panel.append(title,summary,list,note);box.append(button,panel);modal.appendChild(box);
-  let enabled=false,base=null,maxMove=0,count=0,raf=0;
+  let enabled=false,base=null,maxGap=0,maxHeight=0,maxBelowGap=0,count=0,raf=0;
   const cleanups=[];
   function hear(el,event,fn,options){
    if(!el)return;
@@ -38,27 +40,33 @@
    cleanups.push(()=>el.removeEventListener(event,fn,options));
   }
   function read(){
-   const r=row.getBoundingClientRect(),n=next.getBoundingClientRect(),f=target.getBoundingClientRect();
-   const hh=modal.querySelector('.sheethead')?.getBoundingClientRect().height||0;
-   const tabs=modal.querySelector('.tabs')?.getBoundingClientRect().height||0;
+   const r=row.getBoundingClientRect(),n=next.getBoundingClientRect();
+   const b=below.getBoundingClientRect(),f=target.getBoundingClientRect();
    return {rowH:r.height,rowY:r.top,nextY:n.top,nextGap:n.top-r.bottom,
-    fieldH:f.height,parentScroll:root.scrollTop,innerScroll:info.scrollTop,
-    headerH:hh,tabsH:tabs,vh:window.visualViewport?.height||window.innerHeight,
+    belowGap:b.top-n.bottom,fieldH:f.height,
+    parentScroll:root.scrollTop,innerScroll:info.scrollTop,
+    vh:window.visualViewport?.height||window.innerHeight,
     scale:window.visualViewport?.scale||1,overflow:getComputedStyle(root).overflowY};
   }
   const fmt=n=>Number.isFinite(n)?(Math.round(n*10)/10).toFixed(1):'?';
   function sample(label){
    if(!enabled||!modal.isConnected)return;
    const s=read();if(!base)base=s;
-   const move=s.nextY-base.nextY;
-   maxMove=Math.max(maxMove,Math.abs(move));count++;
-   const delta=(k)=>fmt(s[k]-base[k]);
-   summary.textContent='下の行の最大変化 '+fmt(maxMove)+'px／直近 '+fmt(move)+'px／行高変化 '+delta('rowH')+'px';
+   const gap=s.nextGap-base.nextGap;
+   const height=s.rowH-base.rowH;
+   const lower=s.belowGap-base.belowGap;
+   maxGap=Math.max(maxGap,Math.abs(gap));
+   maxHeight=Math.max(maxHeight,Math.abs(height));
+   maxBelowGap=Math.max(maxBelowGap,Math.abs(lower));
+   count++;
+   const delta=k=>fmt(s[k]-base[k]);
+   summary.textContent='行間の最大変化 '+fmt(maxGap)+'px／行高の最大変化 '+fmt(maxHeight)+'px／下段間隔の最大変化 '+fmt(maxBelowGap)+'px';
    const entry=document.createElement('div');
-   entry.textContent=count+' '+label+'｜次行Δ'+fmt(move)+' 行高Δ'+delta('rowH')+
-     ' 行間Δ'+delta('nextGap')+' 親scrollΔ'+delta('parentScroll')+
-     ' 内部scrollΔ'+delta('innerScroll')+' 見出し高Δ'+delta('headerH')+
-     ' タブ高Δ'+delta('tabsH')+' 画面高Δ'+delta('vh')+
+   entry.textContent=count+' '+label+'｜行間Δ'+fmt(gap)+
+     ' 行高Δ'+fmt(height)+' 下段間隔Δ'+fmt(lower)+
+     ' 親scrollΔ'+delta('parentScroll')+
+     ' 内部scrollΔ'+delta('innerScroll')+
+     ' 画面高Δ'+delta('vh')+
      ' 病名欄高'+fmt(s.fieldH)+' 倍率'+fmt(s.scale)+' overflow '+s.overflow;
    list.prepend(entry);while(list.children.length>30)list.lastChild.remove();
   }
@@ -85,7 +93,7 @@
   const mo=status?new MutationObserver(()=>capture('保存表示が変化')):null;
   if(mo&&status)mo.observe(status,{childList:true,attributes:true,attributeFilter:['data-state']});
   button.addEventListener('click',()=>{
-   if(!enabled){enabled=true;base=null;maxMove=0;count=0;list.replaceChildren();
+   if(!enabled){enabled=true;base=null;maxGap=0;maxHeight=0;maxBelowGap=0;count=0;list.replaceChildren();
     button.textContent='診断結果を表示';panel.hidden=true;button.setAttribute('aria-expanded','false');
     sample('計測開始');
    }else{panel.hidden=!panel.hidden;
