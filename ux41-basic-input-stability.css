@@ -1,17 +1,25 @@
-/* UX41: stabilize doctor/diagnosis input on iPad Safari while typing.
- * The original 12px fields may trigger native iOS input zoom.
- * Preserve UX33 layout, all values, IME, events, encrypted autosave and printing.
- * Presentational change only; input height does not grow on focus/first character.
+/* UX41 FIX02: attempt to prevent transient vertical reflow during iPad input.
+ * Match the previously approved patient-name typography (13px); doctor and
+ * diagnosis should NOT be enlarged to 16px exclusively.
+ * Preserve existing native input nodes, Japanese IME, selectors and autosave.
+ * Keep the Basic-tab viewport's overflow mode unchanged while an input has
+ * focus. Its inner patient-info pane remains independently scrollable.
+ * No storage, data format, encryption, PIN, printing or other tabs touched.
  */
 @media screen {
  #modal #tabbody.basic-fixed-body .basic-information .basic-r3 input[data-field="主治医"],
  #modal #tabbody.basic-fixed-body .basic-information .basic-r3 input[data-field="病名"] {
   box-sizing:border-box!important;
-  font-size:16px!important;
-  line-height:20px!important;
+  font-size:13px!important;
+  line-height:1.3!important;
   height:38px!important;
   min-height:38px!important;
   max-height:38px!important;
-  padding:8px 6px!important;
+  padding:7px 6px!important;
+ }
+}
+@media screen and (min-width:691px) {
+ #modal #tabbody.basic-fixed-body.ux33-layout-ready:focus-within {
+  overflow-y:hidden!important;
  }
 }
