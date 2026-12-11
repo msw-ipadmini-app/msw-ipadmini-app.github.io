@@ -1,0 +1,28 @@
+/* UX41 FIX13-FIX15: display-only, validated fictional iPad mini combination.
+ * FIX13: align admission origin, doctor, diagnosis fonts with patient name (13px).
+ * FIX14: top-align ONLY the five fields in the first row; avoid shifting
+ * neighboring field boxes down when admission origin input grows.
+ * FIX15: lock ONLY admission origin's input box height to its original 37px
+ * minimum, preventing label/input separation during Japanese IME conversion.
+ * Important: production behavior remains unverified. No field values, event
+ * handlers, autofocus, patient/drug/photo data, save format, PIN, backup,
+ * scroll handling, or print rules are changed. Narrow screens retain existing layout.
+ */
+@media screen and (min-width:691px) {
+ #modal #tabbody.basic-fixed-body .basic-information .basic-form-rows > .basic-r1 input[data-field="入院元"],
+ #modal #tabbody.basic-fixed-body .basic-information .basic-form-rows > .basic-r3 input[data-field="主治医"],
+ #modal #tabbody.basic-fixed-body .basic-information .basic-form-rows > .basic-r3 input[data-field="病名"] {
+  font-size:13px!important;
+ }
+ #modal #tabbody.basic-fixed-body.ux33-fix05-ready .basic-information .basic-form-rows > .basic-r1 {
+  align-items:start!important;
+ }
+ #modal #tabbody.basic-fixed-body.ux33-fix05-ready .basic-information .basic-form-rows > .basic-r1 input[data-field="入院元"] {
+  box-sizing:border-box!important;
+  display:block!important;
+  height:37px!important;
+  min-height:37px!important;
+  max-height:37px!important;
+  margin:0!important;
+ }
+}
