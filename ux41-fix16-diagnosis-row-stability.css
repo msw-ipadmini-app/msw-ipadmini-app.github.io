@@ -1,0 +1,20 @@
+/* UX41-FIX16 fictional-only comparison: apply the proven FIRST ROW idea
+ * only to the diagnosis/doctor row, without altering patient data or events.
+ * UX41-FIX12 already locks .basic-r3 at 56px, and doctor/diagnosis inputs
+ * are 38px. The remaining tested differences are top alignment and explicit
+ * block/margin-zero diagnosis input geometry to prevent label-box separation.
+ * Preserve the FIX13-FIX15 first-row changes and existing font sizes.
+ */
+@media screen and (min-width:691px) {
+ #modal #tabbody.basic-fixed-body.ux33-fix04-ready .basic-information .basic-form-rows > .basic-r3 {
+  align-items:start!important;
+ }
+ #modal #tabbody.basic-fixed-body.ux33-fix04-ready .basic-information .basic-form-rows > .basic-r3 input[data-field="病名"] {
+  box-sizing:border-box!important;
+  display:block!important;
+  height:38px!important;
+  min-height:38px!important;
+  max-height:38px!important;
+  margin:0!important;
+ }
+}
