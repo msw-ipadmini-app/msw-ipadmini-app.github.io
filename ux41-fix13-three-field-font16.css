@@ -1,0 +1,11 @@
+/* UX41-FIX13: unify the three top editable text fields to 16px for iPad Safari.
+ * Doctor is already 16px in UX41-FIX07; change ONLY admission origin and
+ * diagnosis from 12/13px to the same 16px. No input height, row height,
+ * overflow, event handlers, storage, PIN, photos, drugs or print changes.
+ */
+@media screen and (min-width:691px) {
+ #modal #tabbody.basic-fixed-body .basic-information .basic-form-rows > .basic-r1 input[data-field="入院元"],
+ #modal #tabbody.basic-fixed-body .basic-information .basic-form-rows > .basic-r3 input[data-field="病名"] {
+  font-size:16px!important;
+ }
+}
