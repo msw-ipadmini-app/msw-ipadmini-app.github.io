@@ -1,0 +1,15 @@
+/* UX41-FIX13 revised: match the 13px patient-name field for three editable
+ * texts in the iPad Basic tab: admission origin, doctor, diagnosis.
+ * Previous draft 16px candidate was not approved; this is a new visual-only
+ * A/B test proposal. iPad auto-zoom may occur at fonts below 16px, so this
+ * does NOT claim to cure the on-focus shift without actual Safari testing.
+ * No input heights, row heights, scroll, values, save, PIN, photo, drug, backup
+ * or printing changes.
+ */
+@media screen and (min-width:691px) {
+ #modal #tabbody.basic-fixed-body .basic-information .basic-form-rows > .basic-r1 input[data-field="入院元"],
+ #modal #tabbody.basic-fixed-body .basic-information .basic-form-rows > .basic-r3 input[data-field="主治医"],
+ #modal #tabbody.basic-fixed-body .basic-information .basic-form-rows > .basic-r3 input[data-field="病名"] {
+  font-size:13px!important;
+ }
+}
