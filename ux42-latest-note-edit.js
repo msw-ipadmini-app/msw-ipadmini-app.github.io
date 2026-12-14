@@ -1,165 +1,193 @@
-/* UX42: edit the newest existing encrypted round memo in the Basic tab.
- * The UX37 daily-list editor already uses ux37EditHistory: [{changedAt,text}].
- * Preserve that format, original note id/type/at, and existing save method.
- * No change to voice, patient data schema, printing, backups or PIN.
+/* UX42 FIX01 — one-tap, in-place correction of the newest saved round note.
+ * Native textarea opens the iPad keyboard on the text itself.
+ * Same existing UX37 ux37EditHistory format; same encrypted UX27Host.save().
+ * Explicit Save/Cancel: NEVER auto-save upon focus, blur or keyboard input.
+ * No voice flow, patient storage schema, print, backup or PIN changes.
  */
 (function(){
 'use strict';
-if(window.__MSW_UX42_LATEST_EDIT__||!window.UX27Host)return;
-window.__MSW_UX42_LATEST_EDIT__=true;
-const host=window.UX27Host,TYPE='回診メモ',LIMIT=1500;
-let current=null,busy=false,scheduled=false;
-function eligible(){
- return host.unlocked()&&!document.hidden;
-}
-function newest(patient){
- if(!patient||!Array.isArray(patient.notes))return null;
- return patient.notes.filter(n=>n&&n.type===TYPE&&typeof n.text==='string'&&Number.isFinite(Date.parse(n.at||'')))
+if(window.__MSW_UX42_INLINE_EDIT__||!window.UX27Host)return;
+window.__MSW_UX42_INLINE_EDIT__=true;
+const host=window.UX27Host,TYPE='回診メモ',MAX=1500;
+let current=null,busy=false,queued=false;
+function secure(){return host.unlocked()&&!document.hidden;}
+function latestNote(patient){
+ return (Array.isArray(patient?.notes)?patient.notes:[])
+  .filter(n=>n&&n.type===TYPE&&typeof n.text==='string'&&Number.isFinite(Date.parse(n.at||'')))
   .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]||null;
 }
-function el(tag,cls,text){
- const node=document.createElement(tag);
- if(cls)node.className=cls;
- if(text!==undefined)node.textContent=String(text);
- return node;
+function el(tag,cls,value){
+ const x=document.createElement(tag);
+ if(cls)x.className=cls;
+ if(value!==undefined)x.textContent=String(value);
+ return x;
 }
-function close(force){
- if(!current||(busy&&!force))return;
- current.overlay.remove();current=null;
+function resize(box){
+ if(!box?.isConnected)return;
+ box.style.height='auto';
+ box.style.height=Math.max(58,Math.min(350,box.scrollHeight+2))+'px';
 }
-function attach(){
- if(!eligible()||current)return;
- const panel=document.getElementById('ux27Panel');
- const latest=panel?.querySelector('.ux27-latest');
- const patient=host.getPatient();
- if(!panel||!latest||!patient||!panel.closest('#modal'))return;
- const note=newest(patient);
- if(!note||latest.querySelector('.ux42-latest-actions'))return;
- const actions=el('div','ux42-latest-actions');
- const btn=el('button','ux42-latest-edit','✎ 最新の記録を修正');
- btn.type='button';
- btn.setAttribute('aria-label','最新の回診メモの文章を修正');
- btn.addEventListener('click',()=>openEditor(patient,note));
- actions.appendChild(btn);
- if(Array.isArray(note.ux37EditHistory)&&note.ux37EditHistory.length){
-  actions.appendChild(el('span','ux42-latest-edited','編集済み'));
+function changed(ctx){return ctx&&ctx.box.value.trim()!==ctx.original;}
+function status(ctx,text,kind=''){
+ if(!ctx?.status)return;
+ ctx.status.textContent=text;
+ ctx.status.dataset.kind=kind;
+}
+function markEdited(ctx){
+ if(Array.isArray(ctx.note.ux37EditHistory)&&ctx.note.ux37EditHistory.length&&!ctx.hint.querySelector('.ux42-edit-mark')){
+  ctx.hint.appendChild(el('span','ux42-edit-mark','編集済み'));
  }
- latest.appendChild(actions);
 }
-function openEditor(patient,note){
- if(!eligible()||current||busy||host.getPatient()!==patient||
-    !patient.notes?.includes(note)||newest(patient)!==note||
-    !document.querySelector('#modal #ux27Panel .ux27-latest')||
-    document.getElementById('ux37EditOverlay'))return;
- const original=note.text;
- const overlay=el('section','ux37-edit-overlay');
- overlay.id='ux37EditOverlay';
- overlay.setAttribute('role','dialog');
- overlay.setAttribute('aria-modal','true');
- overlay.setAttribute('aria-label','最新の回診メモを修正');
- const sheet=el('div','ux37-edit-sheet');
- sheet.appendChild(el('h2','','最新の回診メモを修正'));
- const when=new Date(note.at);
- const stamp=Number.isFinite(when.getTime())?
-   when.toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'日時不明';
- sheet.appendChild(el('p','ux37-edit-meta',stamp+'　※記録日時は変更しません'));
- const box=el('textarea','ux37-edit-textarea');
- box.id='ux37EditText';box.rows=7;box.maxLength=LIMIT;box.value=original;
- sheet.appendChild(box);
- const status=el('p','ux37-edit-status','修正前の文章は履歴に残ります。');
- status.id='ux37EditStatus';status.setAttribute('role','status');
- sheet.appendChild(status);
- const revisions=note.ux37EditHistory;
- if(Array.isArray(revisions)&&revisions.length){
-  const history=el('details','ux37-edit-history');
-  history.appendChild(el('summary','','以前の内容を見る（'+revisions.length+'件）'));
-  for(const rev of revisions){
-   const block=el('div','ux37-edit-history-entry');
-   const date=new Date(rev?.changedAt||'');
-   block.appendChild(el('strong','',Number.isFinite(date.getTime())?date.toLocaleString('ja-JP')+'に修正':'修正日時不明'));
-   block.appendChild(el('p','',typeof rev?.text==='string'?rev.text:''));
-   history.appendChild(block);
-  }
-  sheet.appendChild(history);
- }
- const controls=el('div','ux37-edit-actions');
- const save=el('button','btn','変更を保存');
- const cancel=el('button','btn secondary','キャンセル');
- save.id='ux37EditSave';cancel.id='ux37EditCancel';
- save.type='button';cancel.type='button';
- controls.append(save,cancel);sheet.appendChild(controls);
- overlay.appendChild(sheet);document.body.appendChild(overlay);
- current={overlay,patient,note,original,box,status,save,cancel,composing:false};
- box.addEventListener('compositionstart',()=>{if(current?.overlay===overlay)current.composing=true;});
- box.addEventListener('compositionend',()=>{if(current?.overlay===overlay)current.composing=false;});
- save.onclick=()=>{void saveEdit();};
- cancel.onclick=()=>close(false);
- box.focus({preventScroll:true});
+function valid(ctx){
+ return secure()&&ctx.box.isConnected&&host.getPatient()===ctx.patient&&
+  ctx.patient.notes?.includes(ctx.note)&&latestNote(ctx.patient)===ctx.note;
 }
-async function saveEdit(){
- const ctx=current;
- if(!ctx||busy)return;
- const {patient,note,original,box,status,save,cancel}=ctx;
- const text=box.value.trim();
- if(ctx.composing){status.textContent='漢字変換を確定してから保存してください。';return;}
- if(!text){status.textContent='空欄のまま保存できません。';return;}
- if(text.length>LIMIT){status.textContent='1500文字以内で入力してください。';return;}
- if(text===original){close(false);return;}
- if(!eligible()||host.getPatient()!==patient||!patient.notes?.includes(note)||
-    newest(patient)!==note||note.text!==original||
-    !document.querySelector('#modal #ux27Panel .ux27-latest')){
-  status.textContent='編集中に記録の状態が変わりました。変更せず中止してください。';return;
+function reset(ctx,text){
+ if(!ctx)return;
+ ctx.box.value=ctx.note.text;
+ ctx.original=ctx.note.text;
+ ctx.controls.hidden=true;
+ ctx.box.readOnly=false;
+ ctx.box.blur();
+ ctx.editing=false;
+ if(current===ctx)current=null;
+ status(ctx,text||'文章をタップすると、その場で修正できます。');
+ resize(ctx.box);
+}
+function begin(ctx){
+ if(busy||!valid(ctx)){ctx.box.blur();return;}
+ current=ctx;
+ ctx.editing=true;
+ ctx.controls.hidden=false;
+ status(ctx,'修正後は「変更を保存」。キャンセルすると元の文章に戻ります。');
+ resize(ctx.box);
+}
+async function saveEdit(ctx){
+ if(!ctx||current!==ctx||busy)return;
+ if(ctx.composing){status(ctx,'漢字変換を確定してから保存してください。','error');return;}
+ const text=ctx.box.value.trim();
+ if(!text){status(ctx,'空欄のまま保存できません。','error');return;}
+ if(text.length>MAX){status(ctx,'1500文字以内で入力してください。','error');return;}
+ if(!changed(ctx)){reset(ctx);return;}
+ if(!valid(ctx)||ctx.note.text!==ctx.original){
+  status(ctx,'別の記録が最新になったか、内容が変更されています。保存しないでください。','error');return;
  }
- if(!host.beginNote()){status.textContent='ほかの保存処理が実行中です。再度お試しください。';return;}
- busy=true;save.disabled=true;cancel.disabled=true;box.readOnly=true;
- status.textContent='既存の暗号化保存機構で保存しています…';
- const prior=note.ux37EditHistory;
- let changed=false;
+ if(!host.beginNote()){status(ctx,'ほかの保存処理中です。再度お試しください。','error');return;}
+ busy=true;ctx.box.readOnly=true;
+ ctx.save.disabled=true;ctx.cancel.disabled=true;
+ status(ctx,'既存の暗号化保存機構で保存中…');
+ const prior=ctx.note.ux37EditHistory;
+ const original=ctx.original;
+ let updated=false;
  try{
   const flushed=await host.flushPatient();
-  if(!flushed||!eligible()||host.getPatient()!==patient||
-     !patient.notes?.includes(note)||newest(patient)!==note||note.text!==original)
-   throw Error('保存前の状態が変わりました');
+  if(!flushed||!valid(ctx)||ctx.note.text!==original)throw Error('save precondition changed');
   const history=Array.isArray(prior)?prior.slice():[];
-  note.ux37EditHistory=[...history,{changedAt:new Date().toISOString(),text:original}];
-  note.text=text;changed=true;
+  ctx.note.ux37EditHistory=[...history,{changedAt:new Date().toISOString(),text:original}];
+  ctx.note.text=text;
+  updated=true;
   await host.save();
-  if(eligible()&&host.getPatient()===patient){
-   const latest=document.querySelector('#modal #ux27Panel .ux27-latest');
-   if(latest){
-    const visible=latest.querySelector(':scope > div:not(.ux42-latest-actions)');
-    if(visible)visible.textContent=text;
-    const actions=latest.querySelector('.ux42-latest-actions');
-    if(actions&&!actions.querySelector('.ux42-latest-edited'))
-     actions.appendChild(el('span','ux42-latest-edited','編集済み'));
-   }
+  if(ctx.box.isConnected){
+   ctx.original=text;
+   markEdited(ctx);
+   reset(ctx,'修正を保存しました。必要なら文章をもう一度タップできます。');
   }
-  close(true);
  }catch(_){
-  if(changed){
-   note.text=original;
-   if(prior===undefined)delete note.ux37EditHistory;
-   else note.ux37EditHistory=prior;
+  if(updated){
+   ctx.note.text=original;
+   if(prior===undefined)delete ctx.note.ux37EditHistory;
+   else ctx.note.ux37EditHistory=prior;
   }
-  if(current===ctx)status.textContent='保存できませんでした。入力した修正文は残っています。再度お試しください。';
+  if(ctx.box.isConnected)status(ctx,'保存に失敗しました。入力した修正文は残っています。もう一度保存してください。','error');
  }finally{
-  busy=false;host.endNote();
-  if(current===ctx){save.disabled=false;cancel.disabled=false;box.readOnly=false;}
+  busy=false;
+  host.endNote();
+  if(ctx.box.isConnected){
+   ctx.box.readOnly=false;
+   ctx.save.disabled=false;ctx.cancel.disabled=false;
+  }
  }
 }
+function attach(){
+ if(!secure())return;
+ const panel=document.querySelector('#modal #ux27Panel');
+ const latest=panel?.querySelector('.ux27-latest');
+ const patient=host.getPatient();
+ if(!latest||!patient||latest.querySelector('.ux42-inline-note'))return;
+ const note=latestNote(patient);
+ if(!note)return;
+ const existing=latest.querySelector(':scope > div');
+ if(!existing)return;
+ const box=el('textarea','ux42-inline-note');
+ box.value=note.text;
+ box.maxLength=MAX;
+ box.rows=2;
+ box.setAttribute('aria-label','最新の記録。文章をタップして直接修正');
+ box.setAttribute('title','ここをタップして直接修正');
+ const hint=el('div','ux42-inline-hint','文章をタップしてすぐ修正');
+ const controls=el('div','ux42-inline-controls');
+ controls.hidden=true;
+ const save=el('button','btn ux42-save','変更を保存');
+ const cancel=el('button','btn secondary ux42-cancel','キャンセル');
+ save.type='button';cancel.type='button';
+ controls.append(save,cancel);
+ const feedback=el('p','ux42-inline-feedback');
+ feedback.setAttribute('role','status');
+ feedback.setAttribute('aria-live','polite');
+ existing.replaceWith(box);
+ latest.append(hint,controls,feedback);
+ const ctx={patient,note,box,hint,controls,save,cancel,status:feedback,
+  original:note.text,composing:false,editing:false};
+ markEdited(ctx);resize(box);
+ box.addEventListener('focus',()=>begin(ctx));
+ box.addEventListener('input',()=>{
+  if(current===ctx){
+   if(ctx.composing)status(ctx,'漢字変換中…');
+   else status(ctx,'修正中（保存前）。変更を保存するまでは記録は変わりません。');
+  }
+  resize(box);
+ });
+ box.addEventListener('compositionstart',()=>{ctx.composing=true;});
+ box.addEventListener('compositionend',()=>{ctx.composing=false;resize(box);});
+ save.onclick=()=>{void saveEdit(ctx);};
+ cancel.onclick=()=>{if(!busy)reset(ctx,'修正を取り消しました。記録は変更していません。');};
+}
 function schedule(){
- if(scheduled)return;
- scheduled=true;
- queueMicrotask(()=>{scheduled=false;try{attach();}catch(_){/* optional UI must not affect patient records */}});
+ if(queued)return;
+ queued=true;
+ queueMicrotask(()=>{queued=false;try{attach();}catch(_){/* optional UI never blocks patient app */}});
 }
 const app=document.getElementById('app');
 if(app&&typeof MutationObserver!=='undefined'){
- const observer=new MutationObserver(schedule);
- observer.observe(app,{childList:true,subtree:true});
+ const watch=new MutationObserver(schedule);
+ watch.observe(app,{childList:true,subtree:true});
 }
+document.addEventListener('click',event=>{
+ const e=event.target?.nodeType===1?event.target:event.target?.parentElement;
+ const isNavigate=e?.closest?.('#modal #closeM,#modal #saveP,#modal .tab');
+ const addNew=e?.closest?.('#modal #ux27Save');
+ if(!isNavigate&&!addNew)return;
+ const ctx=current;
+ if(!ctx||!ctx.box.isConnected)return;
+ if(busy){
+  event.preventDefault();event.stopImmediatePropagation();return;
+ }
+ if(changed(ctx)){
+  if(addNew){
+   event.preventDefault();event.stopImmediatePropagation();
+   status(ctx,'先に最新の記録を保存するか、キャンセルしてください。','error');
+   return;
+  }
+  if(!confirm('最新の回診メモに未保存の修正があります。破棄して移動しますか？')){
+   event.preventDefault();event.stopImmediatePropagation();return;
+  }
+ }
+ reset(ctx);
+},true);
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden)close(true);else schedule();
+ if(document.hidden&&current&&!busy)reset(current);
+ else if(!document.hidden)schedule();
 });
-window.addEventListener('pagehide',()=>close(true));
+window.addEventListener('pagehide',()=>{if(current&&!busy)reset(current);});
 schedule();
 })();
