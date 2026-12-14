@@ -1,0 +1,87 @@
+/* UX43: daily-list-only compact styling, no changes to patient or print styles. */
+#main.ux43-daily-mode > .hero,
+#main.ux43-daily-mode > .kpis,
+#main.ux43-daily-mode > .santherese-nav,
+#main.ux43-daily-mode > .toolbar,
+#main.ux43-daily-mode > #patientList{display:none!important}
+#main #ux27Daily.ux27-daily{margin:4px 0 32px;padding:8px 9px}
+#main #ux27Daily .ux27-daily-head{gap:6px}
+#main #ux27Daily .ux27-daily-head h2{font-size:17px;margin:2px 0}
+#main #ux27Daily .ux27-daily-head #ux27Back{min-height:40px;padding:7px 10px;font-size:13px}
+#main #ux27Daily .ux27-date{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:7px 0;padding:7px 9px}
+#main #ux27Daily .ux27-date > label{white-space:nowrap;font-size:12px}
+#main #ux27Daily #ux27Date{min-height:40px;padding:5px 7px;font-size:16px;width:156px}
+#main #ux27Daily .ux43-search{display:flex;flex:1 1 300px;min-width:0;align-items:center;gap:6px;flex-wrap:wrap}
+#main #ux27Daily .ux43-search > label{font-size:12px;font-weight:700;white-space:nowrap}
+#main #ux27Daily #ux43DailyQuery{flex:1 1 160px;min-width:120px;max-width:none;min-height:40px;font-size:16px;padding:6px 9px;background:#fff;border:1px solid #9fbac8;border-radius:7px}
+#main #ux27Daily .ux43-clear{min-height:40px;padding:6px 10px;font-size:12px}
+#main #ux27Daily #ux43Count{font-size:11px;color:#456879;white-space:nowrap}
+#main #ux27Daily .ux27-help{font-size:11px;line-height:1.4;margin:4px 0 7px}
+#main #ux27Daily .ux27-group{border-radius:7px;margin:0 0 6px;padding:5px 6px}
+#main #ux27Daily .ux27-patient{min-height:39px;gap:9px;border-radius:6px;padding:6px 9px}
+#main #ux27Daily .ux27-patient strong{font-size:14px}
+#main #ux27Daily .ux27-patient span{font-size:12px}
+#main #ux27Daily .ux27-entry{grid-template-columns:48px minmax(0,1fr) auto;gap:7px;padding:6px 4px;font-size:13px;line-height:1.5}
+#main #ux27Daily .ux27-entry time{font-size:11px}
+#main #ux27Daily .ux37-edit-note{min-height:36px;padding:5px 8px;font-size:12px}
+#main #ux27Daily .ux27-entry > div:first-of-type{white-space:pre-wrap;overflow-wrap:anywhere}
+/* UX43 FIX01: room | patient | newest memo in ONE unwrapped row.
+ * Original entries and UX37 edit buttons are retained, shown only on expand.
+ */
+#main #ux27Daily .ux27-group.ux43-collapsible{
+ display:grid;grid-template-columns:minmax(116px,25%) minmax(0,1fr) auto;
+ gap:6px;align-items:center;padding:4px 6px;min-width:0;
+}
+#main #ux27Daily .ux27-group.ux43-collapsible > .ux27-patient{
+ min-width:0;width:100%;min-height:38px;display:flex;
+ flex-wrap:nowrap;align-items:center;gap:6px;padding:5px 7px;
+ overflow:hidden;
+}
+#main #ux27Daily .ux27-group.ux43-collapsible > .ux27-patient > span:first-child{
+ flex:0 0 auto;font-size:12px;white-space:nowrap;
+}
+#main #ux27Daily .ux27-group.ux43-collapsible > .ux27-patient > strong{
+ min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#main #ux27Daily .ux27-group.ux43-collapsible > .ux27-patient > span:last-child{
+ display:none!important;
+}
+#main #ux27Daily .ux43-latest-preview{
+ min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ font-size:13px;line-height:1.4;color:#263e4a;
+}
+#main #ux27Daily .ux43-expand{
+ flex:none;white-space:nowrap;font-size:12px;min-height:38px;
+ padding:5px 9px;border:1px solid #9cbec9;background:#f2f9fb;
+ color:#22586b;border-radius:7px;font-weight:700;touch-action:manipulation;
+}
+#main #ux27Daily .ux43-expand:focus-visible{outline:2px solid #0f766e;outline-offset:2px}
+#main #ux27Daily .ux27-group.ux43-collapsible > .ux27-entry{
+ display:none!important;
+}
+#main #ux27Daily .ux27-group.ux43-collapsible.ux43-expanded > .ux27-entry{
+ display:grid!important;grid-column:1/-1;
+ margin:1px 0 0;border-top:1px solid #e1ebee;border-bottom:0;
+ padding:7px 6px;min-width:0;
+}
+@media(max-width:520px){
+ #main #ux27Daily .ux27-group.ux43-collapsible{
+  grid-template-columns:minmax(108px,32%) minmax(0,1fr) auto;gap:4px;padding:4px;
+ }
+ #main #ux27Daily .ux27-group.ux43-collapsible > .ux27-patient{gap:4px;padding:5px}
+ #main #ux27Daily .ux27-group.ux43-collapsible > .ux27-patient > span:first-child{font-size:11px}
+ #main #ux27Daily .ux43-latest-preview{font-size:12px}
+ #main #ux27Daily .ux43-expand{padding:5px 6px;font-size:11px}
+}
+
+#main #ux27Daily .ux27-group[hidden],
+#main #ux27Daily #ux43NoMatches[hidden]{display:none!important}
+#main #ux27Daily #ux43NoMatches{padding:10px;font-size:13px;text-align:center}
+@media(max-width:520px){
+ #main #ux27Daily .ux27-date{gap:5px}
+ #main #ux27Daily .ux43-search{flex-basis:100%}
+ #main #ux27Daily .ux43-search > label{display:none}
+ #main #ux27Daily .ux27-entry{grid-template-columns:44px minmax(0,1fr) auto;gap:5px}
+ #main #ux27Daily .ux27-patient{gap:6px;padding:6px}
+}
+@media print{#main.ux43-daily-mode #ux27Daily{display:none!important}}
