@@ -157,11 +157,27 @@ function schedule(){
  queued=true;
  queueMicrotask(()=>{queued=false;try{attach();}catch(_){/* optional UI never blocks patient app */}});
 }
-const app=document.getElementById('app');
-if(app&&typeof MutationObserver!=='undefined'){
+// Production app.js inserts the patient #modal directly under document.body,
+// not inside #app. Watch body child insertions to handle real patient modal opens
+// and UX27 replacing the latest-note panel after '記録を追加'.
+const root=document.body;
+if(root&&typeof MutationObserver!=='undefined'){
  const watch=new MutationObserver(schedule);
- watch.observe(app,{childList:true,subtree:true});
+ watch.observe(root,{childList:true,subtree:true});
 }
+// FIX03: Safari may not have created the editable field before the first tap.
+// Handle that very tap synchronously; iPad grants keyboard focus only to
+// actions inside a real user gesture. Watching DOM changes is still retained
+// for ordinary memo rendering, but is no longer the only entry point.
+document.addEventListener('click',event=>{
+ const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+ const latest=target?.closest?.('#modal #ux27Panel .ux27-latest');
+ if(!latest||!secure()||target?.closest?.('textarea,button,a,summary'))return;
+ let box=latest.querySelector('textarea.ux42-inline-note');
+ if(!box){try{attach();}catch(_){return;}box=latest.querySelector('textarea.ux42-inline-note');}
+ if(!box||box.readOnly||box.disabled)return;
+ try{box.focus({preventScroll:true});}catch(_){box.focus();}
+},true);
 document.addEventListener('click',event=>{
  const e=event.target?.nodeType===1?event.target:event.target?.parentElement;
  const isNavigate=e?.closest?.('#modal #closeM,#modal #saveP,#modal .tab');
