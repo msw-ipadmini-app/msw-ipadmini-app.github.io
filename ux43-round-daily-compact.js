@@ -72,6 +72,58 @@ function applyFilter(daily,patients){
  const empty=daily.querySelector('#ux43NoMatches');
  if(empty)empty.hidden=!needle||visible!==0;
 }
+// Collapsed row: original patient button + latest memo snippet + expand control.
+// Keep EVERY original .ux27-entry in the DOM, in its original storage order.
+// UX37 edit controls continue to point to the same note and same entry.
+function compactGroups(groups){
+ const cards=Array.from(groups.querySelectorAll(':scope > .ux27-group'));
+ for(const group of cards){
+  const patientButton=group.querySelector(':scope > .ux27-patient');
+  const entries=Array.from(group.querySelectorAll(':scope > .ux27-entry'));
+  if(!patientButton||!entries.length)continue;
+  const latest=entries[entries.length-1];
+  const content=latest.querySelector(':scope > div');
+  if(!content)continue;
+  group.classList.add('ux43-collapsible');
+  // Use CSS visual order, not DOM order: UX37 pairs notes and entries by DOM index.
+  entries.forEach((entry,i)=>{
+   const order=String(entries.length-i);
+   if(entry.style.order!==order)entry.style.order=order;
+  });
+  let preview=group.querySelector(':scope > .ux43-latest-preview');
+  if(!preview){
+   preview=document.createElement('span');
+   preview.className='ux43-latest-preview';
+   preview.setAttribute('aria-label','最新の回診メモ');
+   patientButton.insertAdjacentElement('afterend',preview);
+  }
+  const latestText=String(content.textContent||'');
+  if(preview.textContent!==latestText)preview.textContent=latestText;
+  preview.title=latestText;
+  let toggle=group.querySelector(':scope > .ux43-expand');
+  if(!toggle){
+   toggle=document.createElement('button');
+   toggle.className='ux43-expand';
+   toggle.type='button';
+   toggle.setAttribute('aria-expanded','false');
+   preview.insertAdjacentElement('afterend',toggle);
+   toggle.addEventListener('click',()=>{
+    const expanded=!group.classList.contains('ux43-expanded');
+    group.classList.toggle('ux43-expanded',expanded);
+    toggle.setAttribute('aria-expanded',String(expanded));
+    renderToggle();
+   });
+  }
+  function renderToggle(){
+   const count=entries.length-1;
+   const expanded=group.classList.contains('ux43-expanded');
+   const label=expanded?'閉じる ▲':count>0?'過去'+count+'件 ▼':'全文 ▼';
+   if(toggle.textContent!==label)toggle.textContent=label;
+  }
+  renderToggle();
+ }
+}
+
 function controls(daily,patients){
  const date=daily.querySelector('.ux27-date');
  if(!date)return;
@@ -113,6 +165,7 @@ function refresh(){
  if(!groups)return;
  const patients=patientMap();
  arrange(groups,patients);
+ compactGroups(groups);
  controls(daily,patients);
 }
 function schedule(){
