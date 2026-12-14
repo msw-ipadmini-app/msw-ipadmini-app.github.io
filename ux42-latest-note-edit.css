@@ -1,0 +1,30 @@
+/* UX42 FIX01: editable latest text itself—no extra modal, iPad-native keyboard. */
+#modal #ux27Panel .ux27-latest textarea.ux42-inline-note{
+ display:block!important;box-sizing:border-box!important;width:100%!important;
+ min-height:58px!important;max-height:350px!important;
+ margin:6px 0 0!important;padding:9px 10px!important;
+ border:1px solid transparent!important;border-radius:7px!important;
+ font-size:16px!important;line-height:1.5!important;
+ background:transparent!important;color:inherit!important;
+ white-space:pre-wrap;overflow-wrap:anywhere;
+ overflow-y:auto!important;resize:none!important;
+ -webkit-appearance:none;appearance:none;
+}
+#modal #ux27Panel .ux27-latest textarea.ux42-inline-note:focus{
+ border-color:#5f9cae!important;background:#fff!important;
+ outline:2px solid #bce5ee;outline-offset:0;
+}
+#modal #ux27Panel .ux42-inline-hint{
+ font-size:11px;color:#527284;margin:6px 0 2px;
+}
+#modal #ux27Panel .ux42-edit-mark{margin-left:8px;font-weight:700}
+#modal #ux27Panel .ux42-inline-controls{
+ display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 6px;
+}
+#modal #ux27Panel .ux42-inline-controls[hidden]{display:none!important}
+#modal #ux27Panel .ux42-inline-controls button{
+ min-height:39px;padding:7px 11px;font-size:13px;
+}
+#modal #ux27Panel .ux42-inline-feedback{font-size:12px;line-height:1.5;margin:4px 0;color:#355d70}
+#modal #ux27Panel .ux42-inline-feedback[data-kind="error"]{color:#a53229}
+@media print{#modal #ux27Panel .ux42-inline-controls,#modal #ux27Panel .ux42-inline-hint{display:none!important}}
