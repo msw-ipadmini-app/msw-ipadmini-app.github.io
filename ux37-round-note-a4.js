@@ -27,14 +27,33 @@ function element(tag,className,text){
  if(text!==undefined)node.textContent=String(text);
  return node;
 }
+// UX44: only the UX37 print preview's patient row order is changed.
+// Reuse the app's official bed map; never sort or write patient.notes.
+function sortPrintedGroups(rows){
+ const normalize=bed=>String(bed??'').trim().replace(/\s+/g,'').replace(/[‐-‒–—―ー－]/g,'-').toUpperCase();
+ const beds=typeof officialBeds==='function'?officialBeds():[];
+ const positions=new Map(beds.map((bed,i)=>[normalize(bed),i]));
+ return rows.map((row,i)=>{
+  const bed=normalize(row.patient.data?.['ベッド番号']);
+  const known=positions.has(bed);
+  const unplaced=!bed||bed==='未配置'||bed==='その他・未配置';
+  return {row,i,bed,rank:known?0:unplaced?2:1,position:known?positions.get(bed):0};
+ }).sort((a,b)=>
+  a.rank-b.rank||
+  (a.rank===0?a.position-b.position:0)||
+  a.bed.localeCompare(b.bed,'ja',{numeric:true})||
+  a.i-b.i
+ ).map(x=>x.row);
+}
 function grouped(day){
  if(!active())return [];
- return host.activePatients().map(patient=>{
+ const rows=host.activePatients().map(patient=>{
   const notes=(Array.isArray(patient.notes)?patient.notes:[])
    .filter(note=>note&&note.type===TYPE&&typeof note.text==='string'&&note.text.trim()&&dayOf(note.at)===day)
    .sort((a,b)=>String(a.at).localeCompare(String(b.at)));
   return {patient,notes};
  }).filter(row=>row.notes.length);
+ return sortPrintedGroups(rows);
 }
 function ensureMainPrintButton(){
  if(!active())return;
