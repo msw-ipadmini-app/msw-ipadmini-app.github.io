@@ -165,6 +165,19 @@ if(root&&typeof MutationObserver!=='undefined'){
  const watch=new MutationObserver(schedule);
  watch.observe(root,{childList:true,subtree:true});
 }
+// FIX03: Safari may not have created the editable field before the first tap.
+// Handle that very tap synchronously; iPad grants keyboard focus only to
+// actions inside a real user gesture. Watching DOM changes is still retained
+// for ordinary memo rendering, but is no longer the only entry point.
+document.addEventListener('click',event=>{
+ const target=event.target?.nodeType===1?event.target:event.target?.parentElement;
+ const latest=target?.closest?.('#modal #ux27Panel .ux27-latest');
+ if(!latest||!secure()||target?.closest?.('textarea,button,a,summary'))return;
+ let box=latest.querySelector('textarea.ux42-inline-note');
+ if(!box){try{attach();}catch(_){return;}box=latest.querySelector('textarea.ux42-inline-note');}
+ if(!box||box.readOnly||box.disabled)return;
+ try{box.focus({preventScroll:true});}catch(_){box.focus();}
+},true);
 document.addEventListener('click',event=>{
  const e=event.target?.nodeType===1?event.target:event.target?.parentElement;
  const isNavigate=e?.closest?.('#modal #closeM,#modal #saveP,#modal .tab');
