@@ -157,10 +157,13 @@ function schedule(){
  queued=true;
  queueMicrotask(()=>{queued=false;try{attach();}catch(_){/* optional UI never blocks patient app */}});
 }
-const app=document.getElementById('app');
-if(app&&typeof MutationObserver!=='undefined'){
+// Production app.js inserts the patient #modal directly under document.body,
+// not inside #app. Watch body child insertions to handle real patient modal opens
+// and UX27 replacing the latest-note panel after '記録を追加'.
+const root=document.body;
+if(root&&typeof MutationObserver!=='undefined'){
  const watch=new MutationObserver(schedule);
- watch.observe(app,{childList:true,subtree:true});
+ watch.observe(root,{childList:true,subtree:true});
 }
 document.addEventListener('click',event=>{
  const e=event.target?.nodeType===1?event.target:event.target?.parentElement;
