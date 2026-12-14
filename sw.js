@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261214-ux42-fix02-body-modal-v3';
+const CACHE=CACHE_PREFIX+'20261214-ux42-fix03-tap-focus-v4';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -71,7 +71,7 @@ const ASSETS=[
   './ux37-round-note-a4.css?v=ux37-fix01-20261207-v3',
   './ux42-latest-note-edit.css?v=ux42-inline-edit-20261214-v2',
   './ux37-round-note-a4.js?v=ux37-fix01-20261207-v3',
-  './ux42-latest-note-edit.js?v=ux42-fix02-body-modal-20261214-v3',
+  './ux42-latest-note-edit.js?v=ux42-fix03-tap-focus-20261214-v4',
   './ux38-patient-completeness.css?v=ux38-20261208-v1',
   './ux41-basic-input-stability.css?v=ux41-fix07-diagnosis-13px-only-20261210-v1',
   './ux41-fix12-lock-diagnosis-row.css?v=ux41-fix12-20261210-v1',
