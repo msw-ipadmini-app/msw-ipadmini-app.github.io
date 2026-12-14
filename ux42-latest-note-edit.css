@@ -1,0 +1,12 @@
+/* UX42: append-only latest-note edit affordance; share approved UX37 editor styling. */
+#modal #ux27Panel .ux27-latest .ux42-latest-actions{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;
+ padding-top:7px;border-top:1px solid #cfe0e8;
+}
+#modal #ux27Panel .ux42-latest-edit{
+ border:1px solid #aacad7;border-radius:7px;background:#e9f6ff;
+ padding:8px 11px;min-height:40px;color:#174e63;font-size:13px;
+ font-weight:700;white-space:normal;cursor:pointer;
+}
+#modal #ux27Panel .ux42-latest-edited{color:#526c7d;font-size:11px}
+@media print{#modal .ux42-latest-actions{display:none!important}}
