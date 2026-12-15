@@ -4,12 +4,14 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261215-ux46-remove-geometry-diagnostic-v1';
+const CACHE=CACHE_PREFIX+'20261215-ux47-settings-layout-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
   './styles.css?v=jp01-rx046-kana01-20261029',
   './ux45-topbar-single-row.css?v=ux45-topbar-hide-version-20261215-v2',
+  './ux47-settings-grouping.css?v=ux47-settings-20261215-v1',
+  './ux47-settings-grouping.js?v=ux47-settings-20261215-v1',
   './app.js?v=unlock-diagnose-20261127-v1',
   './rx035-addon.js?v=jp01-rx046-20261028',
   './rx036-master-editor.js?v=ux06-drug-return-20261105-v1',
