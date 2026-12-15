@@ -1,0 +1,33 @@
+/* UX47 settings presentation only. No changes to patient data or print output. */
+@media screen {
+  #main .ux47-settings-primary,
+  #main .ux47-settings-maintenance { width: 100%; }
+  #main .ux47-settings-title {
+    font-size: 16px;
+    font-weight: 800;
+    margin: 8px 0 9px;
+    color: var(--ink, #173033);
+  }
+  #main .ux47-settings-maintenance {
+    margin: 10px 0 14px;
+    border: 1px solid var(--line, #d9e4e4);
+    border-radius: 12px;
+    background: #fff;
+  }
+  #main .ux47-settings-maintenance > summary {
+    min-height: 48px;
+    padding: 13px 14px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--ink, #173033);
+    line-height: 1.5;
+  }
+  #main .ux47-settings-maintenance[open] > summary {
+    border-bottom: 1px solid var(--line, #d9e4e4);
+    margin-bottom: 12px;
+  }
+  #main .ux47-settings-maintenance > .panel {
+    margin: 0 10px 12px;
+  }
+}
