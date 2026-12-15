@@ -1,6 +1,7 @@
 /* UX45: iPad mini single-row application header.
  * Screen presentation only; no patient data, PIN logic or print styles changed.
- * Full version text remains in the DOM and the existing settings information.
+ * The long version badge is hidden ONLY in the unlocked screen header.
+ * Full version remains in app.js, the lock screen and the Settings screen.
  */
 @media screen {
   .shell > header.topbar {
@@ -16,6 +17,11 @@
     letter-spacing: 0;
     line-height: 1.2;
     white-space: nowrap;
+  }
+  /* Version badge is nonfunctional decoration. Keep its underlying data and
+     leave the network status and functional lock/update buttons untouched. */
+  .shell > .topbar > span.pill:first-of-type {
+    display: none !important;
   }
   .shell > .topbar > span.pill {
     flex: 0 1 auto;
