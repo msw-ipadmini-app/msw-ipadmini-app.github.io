@@ -1,6 +1,7 @@
 /* UX47: group existing settings panels without removing functions or data.
-   Keep security and all patient/drug backup actions in the visible area.
-   Move legacy checks and dangerous maintenance controls into a collapsed section.
+   Keep security, photo-free patient backup (PTB01/PTB02), and drug backup (RX047) visible.
+   Move old .mswdb full/photo backup, legacy checks, and dangerous maintenance
+   controls into a collapsed section without changing any action handler.
    Run AFTER the existing renderSettings wrappers have built and bound the UI.
    Existing panel elements and event handlers are moved, never cloned or rewritten. */
 (function () {
@@ -11,6 +12,7 @@
     'データ移行',
     '全件入れ替え（危険：現在の記録を全消去）',
     '退院患者の保存',
+    '必要時のみ：手動バックアップ',
     '配信・端末の診断（導入候補）',
     'ソフト本体の復旧（患者データとは別）',
     '初期化'
@@ -38,19 +40,18 @@
     maintenance.id = 'ux47SettingsMaintenance';
     maintenance.className = 'ux47-settings-maintenance';
     const summary = document.createElement('summary');
-    summary.textContent = '詳細・保守（CSV取り込み・診断・初期化など）';
+    summary.textContent = '詳細・保守（写真付きバックアップ・CSV・診断・初期化）';
     maintenance.append(summary);
     for (const p of maintenancePanels) maintenance.append(p);
-    // Security and backups first, preserving their existing controls and handlers.
+    // Photo-free patient and drug backup remain visible. Existing handlers stay attached.
     const visible = panels.filter(p => !maintenancePanels.includes(p) && p !== versionPanel);
     const rank = panel => {
       if (panel === security) return 0;
-      if (panel === manualBackup) return 1;
-      if (panel.id === 'rx047Panel') return 2;
-      if (panel.id === 'ptb01Panel') return 3;
-      if (panel.id === 'ptb02Panel') return 4;
-      if (headingOf(panel) === '端末保存') return 5;
-      return 6;
+      if (panel.id === 'ptb01Panel') return 1;
+      if (panel.id === 'ptb02Panel') return 2;
+      if (panel.id === 'rx047Panel') return 3;
+      if (headingOf(panel) === '端末保存') return 4;
+      return 5;
     };
     visible.sort((a, b) => rank(a) - rank(b));
     visible.forEach(p => primary.append(p));
