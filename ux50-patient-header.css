@@ -1,0 +1,16 @@
+/* UX50: screen-only compact patient header; safe wrap on narrow phones. */
+@media screen{
+ #main .hero.ux50-patient-header{display:flex;align-items:center;justify-content:space-between;gap:6px 9px;flex-wrap:wrap;margin-bottom:10px}
+ #main .hero.ux50-patient-header>.spacer{display:none}
+ #main .hero.ux50-patient-header>.ux50-header-title{flex:0 0 auto;white-space:nowrap}
+ #main .hero.ux50-patient-header>.ux50-header-title h1{margin:0;line-height:1.2}
+ #main .hero.ux50-patient-header #ux29MemoActions{margin-left:auto;display:flex;flex:0 1 auto;max-width:100%;gap:5px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+ #main .hero.ux50-patient-header #ux29MemoActions>button{flex:0 0 auto;white-space:nowrap;min-height:42px;font-size:12px;padding:8px 7px}
+}
+@media screen and (min-width:690px){
+ #main .hero.ux50-patient-header{flex-wrap:nowrap}
+ #main .hero.ux50-patient-header #ux29MemoActions{flex-wrap:nowrap}
+}
+@media screen and (max-width:689px){
+ #main .hero.ux50-patient-header #ux29MemoActions{margin-left:0;justify-content:flex-start;flex-wrap:wrap}
+}
