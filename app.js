@@ -534,6 +534,29 @@ function bindBasicFurigana(root){
 
 
 let patientListSearchQuery='',patientListWard='';
+// UX48: transient display filter only. Master order is read, never modified.
+let patientListDoctor='';
+function doctorSearchNames(source=state){
+ const raw=source?.masters?.['主治医'];
+ return applyMasterDisplayOrder('主治医',Array.isArray(raw)?raw:[],source?.masterOrder?.['主治医']);
+}
+function doctorSearchCategory(patient,names){
+ const value=String(patient?.data?.['主治医']??'').trim();
+ return !value?'unset':names.includes(value)?'doctor:'+value:'other';
+}
+function doctorSearchMatches(patient,selection,names){
+ return !selection||doctorSearchCategory(patient,names)===selection;
+}
+function currentDoctorFilter(){return document.getElementById('doctorSearch')?.value||''}
+function patientListHasTextOrDoctor(){return !!(String(document.getElementById('q')?.value||'').trim()||currentDoctorFilter())}
+function doctorSearchOptions(patients,names){
+ const counts=new Map();
+ for(const p of patients){const k=doctorSearchCategory(p,names);counts.set(k,(counts.get(k)||0)+1)}
+ const option=(value,label)=>'<option value="'+esc(value)+'">'+esc(label)+'（'+(counts.get(value)||0)+'）</option>';
+ return '<option value="">全主治医</option>'+names.map(n=>option('doctor:'+n,n)).join('')+option('other','その他')+option('unset','未設定');
+}
+function doctorSearchMatchesCurrent(patient){return doctorSearchMatches(patient,currentDoctorFilter(),doctorSearchNames())}
+
 function updateStickyPatientSearch(){
  const h=document.querySelector('.topbar')?.getBoundingClientRect()?.height||62;
  document.documentElement.style.setProperty('--patient-search-top',Math.ceil(h)+'px');
@@ -541,12 +564,16 @@ function updateStickyPatientSearch(){
 }
 function renderPatients(){
   const ps=activePatients(),targets=sanThereseTargets();
-  $('#main').innerHTML=`<div class="hero"><div><h1>入院患者</h1><p>在院患者を管理します。退院確定後の患者は「退院患者記録」から確認できます。</p></div><div class="spacer"></div><button class="btn secondary" id="openArchive">退院患者記録</button><button class="btn" id="newP">＋患者</button></div><div class="kpis"><div class="kpi"><b>${ps.length}</b><span>在院患者</span></div><div class="kpi"><b>${ps.filter(p=>p.tasks?.some(t=>!t.done)).length}</b><span>要対応あり</span></div><div class="kpi"><b>${ps.filter(p=>getStatus(p).includes('施設')).length}</b><span>施設調整中</span></div><div class="kpi"><b>${ps.filter(p=>getStatus(p).includes('決定')).length}</b><span>退院先決定</span></div></div><div class="santherese-nav" role="group" aria-label="患者一覧の切り替え"><button type="button" class="btn secondary ${sanThereseOnly?'':'is-selected'}" id="showAllPatients" aria-pressed="${!sanThereseOnly}">🏥 全患者のベッドマップ</button><button type="button" class="btn secondary santherese-filter ${sanThereseOnly?'is-selected':''}" id="showSanTherese" aria-pressed="${sanThereseOnly}">🟠 サン・テレーズ検討会 ${targets.length}人</button></div><div class="toolbar patient-search-toolbar"><input id="q" type="search" autocomplete="off" placeholder="漢字・フリガナ・ベッド番号で検索" aria-label="患者検索" value="${esc(patientListSearchQuery)}"><button type="button" class="btn secondary patient-search-clear" id="clearPatientSearch">消去</button><select id="ward"><option value="">全病棟</option><option value="一般病棟">一般病棟</option><option value="ICU">ICU</option><option value="その他">その他・未配置</option></select><button class="btn secondary" id="print">朝一患者一覧を印刷</button></div><div id="patientList"></div>`;
+  $('#main').innerHTML=`<div class="hero"><div><h1>入院患者</h1><p>在院患者を管理します。退院確定後の患者は「退院患者記録」から確認できます。</p></div><div class="spacer"></div><button class="btn secondary" id="openArchive">退院患者記録</button><button class="btn" id="newP">＋患者</button></div><div class="kpis"><div class="kpi"><b>${ps.length}</b><span>在院患者</span></div><div class="kpi"><b>${ps.filter(p=>p.tasks?.some(t=>!t.done)).length}</b><span>要対応あり</span></div><div class="kpi"><b>${ps.filter(p=>getStatus(p).includes('施設')).length}</b><span>施設調整中</span></div><div class="kpi"><b>${ps.filter(p=>getStatus(p).includes('決定')).length}</b><span>退院先決定</span></div></div><div class="santherese-nav" role="group" aria-label="患者一覧の切り替え"><button type="button" class="btn secondary ${sanThereseOnly?'':'is-selected'}" id="showAllPatients" aria-pressed="${!sanThereseOnly}">🏥 全患者のベッドマップ</button><button type="button" class="btn secondary santherese-filter ${sanThereseOnly?'is-selected':''}" id="showSanTherese" aria-pressed="${sanThereseOnly}">🟠 サン・テレーズ検討会 ${targets.length}人</button></div><div class="toolbar patient-search-toolbar"><input id="q" type="search" autocomplete="off" placeholder="漢字・フリガナ・ベッド番号で検索" aria-label="患者検索" value="${esc(patientListSearchQuery)}"><button type="button" class="btn secondary patient-search-clear" id="clearPatientSearch">消去</button><select id="doctorSearch" aria-label="主治医検索（人数は在院患者全体）">${doctorSearchOptions(ps,doctorSearchNames())}</select><select id="ward"><option value="">全病棟</option><option value="一般病棟">一般病棟</option><option value="ICU">ICU</option><option value="その他">その他・未配置</option></select><button class="btn secondary" id="print">朝一患者一覧を印刷</button></div><div id="patientList"></div>`;
   $('#openArchive').onclick=()=>{screen='archive';render()};
   $('#newP').onclick=()=>openPatient(newPatient());
   $('#print').onclick=printMorningList;
   $('#q').oninput=()=>{patientListSearchQuery=$('#q').value;drawPatientList()};
   $('#clearPatientSearch').onclick=()=>{patientListSearchQuery='';$('#q').value='';drawPatientList();$('#q').focus({preventScroll:true})};
+  const doctorSelect=$('#doctorSearch');
+  if(patientListDoctor.startsWith('doctor:')&&!doctorSearchNames().includes(patientListDoctor.slice(7)))patientListDoctor='other';
+  doctorSelect.value=patientListDoctor;
+  doctorSelect.onchange=()=>{patientListDoctor=doctorSelect.value;drawPatientList()};
   $('#ward').value=patientListWard;
   $('#ward').onchange=()=>{patientListWard=$('#ward').value;drawPatientList()};
   updateStickyPatientSearch();
@@ -645,14 +672,14 @@ function printMorningList(){
   // remains intact during AirPrint's printer-selection re-pagination.
   setTimeout(()=>window.print(),50);
 }
-function drawPatientList(){const q=($('#q')?.value||'').trim().toLowerCase(),w=$('#ward')?.value||'',all=activePatients();const filtered=all.filter(p=>patientMatches(p,q)&&(!w||wardForBed(p.data['ベッド番号'])===w));const root=$('#patientList');if(sanThereseOnly){
+function drawPatientList(){const q=($('#q')?.value||'').trim().toLowerCase(),w=$('#ward')?.value||'',all=activePatients(),doctor=currentDoctorFilter(),names=doctorSearchNames(),searching=!!(q||doctor);const filtered=all.filter(p=>patientMatches(p,q)&&doctorSearchMatches(p,doctor,names)&&(!w||wardForBed(p.data['ベッド番号'])===w));const root=$('#patientList');if(sanThereseOnly){
     const ps=filtered.filter(p=>p.sanThereseMeeting===true).sort((a,b)=>normalizeBed(a.data['ベッド番号']).localeCompare(normalizeBed(b.data['ベッド番号']),'ja',{numeric:true}));
     root.innerHTML=`<section class="santherese-list"><h2>サン・テレーズ検討会 対象者一覧 <span class="count">${ps.length}人</span></h2>${ps.length?`<div class="santherese-target-grid">${ps.map(p=>`<button type="button" class="santherese-target-card" data-id="${esc(p.id)}"><span class="target-small">サン・テレーズ検討会</span><strong>${esc(p.data['氏名']||'氏名未入力')}</strong><span class="target-small">ベッド：${esc(p.data['ベッド番号']||'未配置')} ／ 主治医：${esc(p.data['主治医']||'—')}</span></button>`).join('')}</div>`:'<div class="empty">対象者はいません。患者の「基本」タブで検討会にチェックを入れてください。</div>'}</section>`;
     root.querySelectorAll('.santherese-target-card').forEach(el=>el.onclick=()=>{const p=state.patients.find(p=>p.id===el.dataset.id);if(p)openPatient(p)});
     return;
-  }if(q&&!filtered.length){root.innerHTML='<div class="empty">該当する患者がいません</div>';return}
+  }if(searching&&!filtered.length){root.innerHTML='<div class="empty">該当する患者がいません</div>';return}
   const general=layoutBedNumbers(BED_LAYOUT,all),icu=layoutBedNumbers(ICU_LAYOUT,all);let html='';
-  if(q){
+  if(searching){
     // During search render ONLY rooms containing matching patients. Show a complete
     // matching room (including its other occupied / empty beds) for safe bed moves.
     const hitBeds=new Set(filtered.map(p=>normalizeBed(p.data?.['ベッド番号'])));
@@ -670,7 +697,7 @@ function drawPatientList(){const q=($('#q')?.value||'').trim().toLowerCase(),w=$
   }
   const other=filtered.filter(p=>!isMappedBed(p.data['ベッド番号']));if((!w||w==='その他')&&other.length)html+=`<section class="map-section"><style>@media(max-width:900px){.unplaced-patient-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}@media(max-width:540px){.unplaced-patient-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style><div class="map-section-title"><div><strong>その他・未配置</strong><span>標準マップ外の患者</span></div><span class="count">${other.length}人</span></div><div class="room-map unplaced-patient-grid" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">${other.map(p=>patientBedHtml(p.data['ベッド番号']||'未配置',[p])).join('')}</div></section>`;
   root.innerHTML=html||'<div class="empty">該当する患者がいません</div>';
-  if(q){const hits=new Set(filtered.map(p=>p.id));
+  if(searching){const hits=new Set(filtered.map(p=>p.id));
     root.querySelectorAll('.occupied-bed[data-id]').forEach(el=>{if(hits.has(el.dataset.id))el.classList.add('search-bed-match')});
     const hitBeds=new Set(filtered.map(p=>normalizeBed(p.data?.['ベッド番号'])));
     root.querySelectorAll('.duplicate-bed[data-bed]').forEach(el=>{if(hitBeds.has(normalizeBed(el.dataset.bed)))el.classList.add('search-bed-match')});

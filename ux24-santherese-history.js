@@ -66,7 +66,7 @@
     const q=(document.getElementById('q')?.value||'').trim().toLowerCase();
     const ward=document.getElementById('ward')?.value||'';
     const patients=activePatients()
-      .filter(p=>p.sanThereseMeeting===true&&patientMatches(p,q)&&
+      .filter(p=>p.sanThereseMeeting===true&&patientMatches(p,q)&&doctorSearchMatchesCurrent(p)&&
         (!ward||wardForBed(p.data?.['ベッド番号'])===ward))
       .sort((a,b)=>normalizeBed(a.data?.['ベッド番号'])
         .localeCompare(normalizeBed(b.data?.['ベッド番号']),'ja',{numeric:true}));

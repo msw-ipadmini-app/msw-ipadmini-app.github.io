@@ -18,6 +18,7 @@
       horizontal:[...document.querySelectorAll('#patientList .compact-room-scroll')].map(el=>el.scrollLeft),
       query:document.getElementById('q')?.value||'',
       ward:document.getElementById('ward')?.value||'',
+      doctor:currentDoctorFilter(),
       saint:document.getElementById('showSanTherese')?.getAttribute('aria-pressed')||''
     };
   }
@@ -25,7 +26,7 @@
     function apply(){
       if(!listVisible())return;
       if((document.getElementById('q')?.value||'')!==saved.query||
-        (document.getElementById('ward')?.value||'')!==saved.ward||
+        (document.getElementById('ward')?.value||'')!==saved.ward||currentDoctorFilter()!==saved.doctor||
         (document.getElementById('showSanTherese')?.getAttribute('aria-pressed')||'')!==saved.saint)return;
       const scrolling=document.scrollingElement||document.documentElement;
       const maxTop=Math.max(0,scrolling.scrollHeight-window.innerHeight);

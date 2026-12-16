@@ -20,8 +20,8 @@ const patientWard=()=>String(document.getElementById('ward')?.value||'');
 const viewActive=()=>typeof screen!=='undefined'&&screen==='patients'&&
   !!document.querySelector('#showAllPatients[aria-pressed="true"]')&&
   !!document.getElementById('patientList');
-const searchActive=()=>viewActive()&&!!qText();
-const patientMatchesQuery=(p,q)=>!p.dischargeDate&&patientMatches(p,q);
+const searchActive=()=>viewActive()&&patientListHasTextOrDoctor();
+const patientMatchesQuery=(p,q)=>!p.dischargeDate&&patientMatches(p,q)&&doctorSearchMatchesCurrent(p);
 const patientWardMatches=p=>!patientWard()||wardForBed(p.data?.['ベッド番号'])===patientWard();
 
 const style=document.createElement('style');

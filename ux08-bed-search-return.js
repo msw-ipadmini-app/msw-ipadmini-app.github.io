@@ -11,7 +11,7 @@
  const originalClose=window.closePatient;  // UX01 already wraps this.
  const originalDraw=window.drawPatientList;
  let lastUnfiltered=null, beforeSearch=null, opened=null;
- let lastDrawnQuery=String(document.getElementById('q')?.value||'').trim();
+ let lastDrawnQuery=patientListHasTextOrDoctor();
  let returning=false,restoreToken=0;
  const scrollRoot=()=>document.scrollingElement||document.documentElement;
  const scrollTop=()=>Math.max(0,Number(scrollRoot()?.scrollTop||window.scrollY||0));
@@ -25,7 +25,7 @@
    return typeof screen!=='undefined'&&screen==='patients'&&
     !!document.getElementById('patientList')&&!document.getElementById('modal');
  }
- function isUnfiltered(){return listVisible()&&!String(document.getElementById('q')?.value||'').trim();}
+ function isUnfiltered(){return listVisible()&&!patientListHasTextOrDoctor();}
  function capture(){
    const viewport=window.innerHeight;
    const offsets=Object.create(null);
@@ -48,7 +48,7 @@
    document.addEventListener(type,()=>{restoreToken++;},{capture:true,passive:true}));
  document.addEventListener('touchend',rememberUnfiltered,{capture:true,passive:true});
  function rememberBeforeTyping(e){
-   if(e.target?.id!=='q'||!isUnfiltered()||beforeSearch)return;
+   if(!['q','doctorSearch'].includes(e.target?.id)||!isUnfiltered()||beforeSearch)return;
    beforeSearch=lastUnfiltered||capture();
  }
  document.addEventListener('pointerdown',rememberBeforeTyping,true);
@@ -59,7 +59,7 @@
      beforeSearch=null;
  },true);
  window.drawPatientList=function(...args){
-   const query=String(document.getElementById('q')?.value||'').trim();
+   const query=patientListHasTextOrDoctor();
    if(query&&!lastDrawnQuery&&!beforeSearch&&listVisible())
      beforeSearch=lastUnfiltered||capture();
    if(!query&&lastDrawnQuery&&!returning)beforeSearch=null;
@@ -73,7 +73,7 @@
    opened=fromList&&patient?{
      id:patient.id,
      bed:normalizeBed(patient.data?.['ベッド番号']),
-     searched:!!String(document.getElementById('q')?.value||'').trim()
+     searched:patientListHasTextOrDoctor()
    }:null;
    return originalOpen.call(this,patient,...args);
  };
@@ -136,7 +136,8 @@
    if(!transfer)return originalClose.apply(this,args);
    returning=true;
    // Reset both user-visible and app-internal query before render().
-   patientListSearchQuery='';
+   patientListSearchQuery='';patientListDoctor='';
+   const doctor=document.getElementById('doctorSearch');if(doctor)doctor.value='';
    const q=document.getElementById('q');if(q)q.value='';
    try{
      const result=originalClose.apply(this,args);
