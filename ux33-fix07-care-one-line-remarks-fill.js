@@ -38,6 +38,13 @@
    remarks.style.removeProperty('height');
    return; // Narrow stacked layout scrolls naturally; do not clamp it.
   }
+  // UX51 FIX03: in the closed left pane, reserve room for all basic rows.
+  // Keep the textarea itself scrollable; its value and autosave are untouched.
+  if(info.classList.contains('ux51-extra-closed')){
+   remarks.style.setProperty('min-height','54px','important');
+   remarks.style.setProperty('height','54px','important');
+   return;
+  }
   const viewport=info.getBoundingClientRect();
   const rect=remarks.getBoundingClientRect();
   if(viewport.height<180||rect.height<20)return;
@@ -59,6 +66,10 @@
   try{schedule()}catch(_){/* Keep native patient screen accessible. */}
   return result;
  };
+ // Reapply the compact height on collapse and the existing fill behavior on expansion.
+ document.addEventListener('toggle',event=>{
+  if(event.target?.matches?.('#modal #tabbody.ux33-layout-ready .basic-information > details.basic-extra'))schedule();
+ },true);
  window.addEventListener('resize',schedule,{passive:true});
  window.addEventListener('orientationchange',schedule,{passive:true});
 })();

@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261216-ux50-patient-header-v1';
+const CACHE=CACHE_PREFIX+'20261216-ux51-basic-scroll-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -68,9 +68,11 @@ const ASSETS=[
   './ux29-rehab.css?v=ux31-memo-pair-20261130-v2',
   './ux49-conference.css?v=ux49-20261216-v1',
   './ux50-patient-header.css?v=ux50-20261216-v1',
+  './ux51-docs-visibility.css?v=ux51-fix06-20261216-v7',
   './ux29-rehab.js?v=ux49-20261216-v1',
   './ux49-conference.js?v=ux49-20261216-v1',
   './ux50-patient-header.js?v=ux50-20261216-v1',
+  './ux51-docs-visibility.js?v=ux51-fix07-20261216-v8',
   './ux30-round.css?v=ux30-right-edge-20261130-v2',
   './ux30-round.js?v=ux30-first-preview-20261130-v3',
   './ux35-reminder-button-colors.js?v=ux35-20261204-v1',
@@ -105,7 +107,7 @@ const ASSETS=[
   './ux33-fix04-doctor-diagnosis-top.js?v=ux33-fix04-20261202-v1',
   './ux33-fix05-toprow-previous-memo.js?v=ux33-fix05-20261202-v1',
   './ux33-fix06-care-beside-genogram.js?v=ux33-fix06-20261202-v1',
-  './ux33-fix07-care-one-line-remarks-fill.js?v=ux33-fix07-20261202-v1',
+  './ux33-fix07-care-one-line-remarks-fill.js?v=ux51-fix03-20261216-v4',
   './manifest.webmanifest', './icon.svg', './icon-apple.svg',
   './icon-192.png', './icon-512.png'
 ];
