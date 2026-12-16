@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261216-ux48-doctor-search-v1';
+const CACHE=CACHE_PREFIX+'20261216-ux49-conference-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -13,7 +13,7 @@ const ASSETS=[
   './ux47-settings-grouping.css?v=ux47-settings-20261215-v1',
   './ux48-doctor-search.css?v=ux48-20261216-v1',
   './ux47-settings-grouping.js?v=ux47-settings-20261215-v1',
-  './app.js?v=ux48-20261216-v1',
+  './app.js?v=ux49-20261216-v1',
   './rx035-addon.js?v=jp01-rx046-20261028',
   './rx036-master-editor.js?v=ux06-drug-return-20261105-v1',
   './rx037-structured-editor.js?v=jp01-rx046-20261028',
@@ -66,7 +66,9 @@ const ASSETS=[
   './ux28-bed-arrows.css?v=ux28-arrows-20261128-v2',
   './ux28-bed-arrows.js?v=ux28-arrows-20261128-v2',
   './ux29-rehab.css?v=ux31-memo-pair-20261130-v2',
-  './ux29-rehab.js?v=ux31-memo-pair-20261130-v2',
+  './ux49-conference.css?v=ux49-20261216-v1',
+  './ux29-rehab.js?v=ux49-20261216-v1',
+  './ux49-conference.js?v=ux49-20261216-v1',
   './ux30-round.css?v=ux30-right-edge-20261130-v2',
   './ux30-round.js?v=ux30-first-preview-20261130-v3',
   './ux35-reminder-button-colors.js?v=ux35-20261204-v1',

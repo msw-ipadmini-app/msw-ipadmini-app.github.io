@@ -2237,6 +2237,21 @@ async function renderSettings(){
   $('#recoverGuide').onclick=()=>alert('【ソフト本体の再設置】\n1. 管理者が保管した同一バージョンの配信URLを確認\n2. 新しいiPad miniのSafariでそのURLを開く\n3. ホーム画面に追加\n4. 初期暗証を設定\n5. 電子カルテなどから必要な情報だけを再入力\n\n注意：患者・タスク・経過記録は自動で復元しません。紛失した端末のデータはこの操作では取り戻せません。本番設置前のテスト版には架空患者のみを入力してください。');
   $('#resetAll').onclick=resetAll;
 }
+// UX49: these document pairs are independent encrypted records, not patient attachments.
+const AUX_DOCUMENT_PAIRS=[['ux29:rehab:date','ux29:rehab:photo'],['ux49:conference:date','ux49:conference:photo']];
+async function reencryptAuxDocuments(oldKey,newKey){
+ const records=[];
+ for(const [dateKey,photoKey] of AUX_DOCUMENT_PAIRS){
+  const [dateCipher,photoCipher]=await Promise.all([idbGet(dateKey),idbGet(photoKey)]);
+  if(dateCipher===undefined&&photoCipher===undefined)continue;
+  if(!dateCipher||!photoCipher)throw new Error('回診・検討会資料の保存内容に不整合があります');
+  const [date,photo]=await Promise.all([decryptObj(dateCipher,oldKey),decryptObj(photoCipher,oldKey)]);
+  if(!date||typeof date.savedAt!=='string'||!Number.isFinite(Date.parse(date.savedAt)))throw new Error('回診・検討会資料の日付が不正です');
+  validateStoredPhoto(photo);
+  records.push([dateKey,await encryptObj(date,newKey)],[photoKey,await encryptObj(photo,newKey)]);
+ }
+ return records;
+}
 async function changePin(){
   const action='暗証変更';
   try{
@@ -2258,6 +2273,7 @@ async function changePin(){
       const plain=await decryptObj(oldCipher,key);
       records.push([photoKey(id),await encryptObj(plain,newKey)]);
     }
+    records.push(...await reencryptAuxDocuments(key,newKey));
     const nextState={...state,updatedAt:nowISO()};
     records.push(['data',await encryptPatientIndex(nextState,newKey)],['meta',newMeta]);
     await idbSetMany(records);
