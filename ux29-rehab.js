@@ -10,7 +10,7 @@ const PHOTO_KEY='ux29:rehab:photo', DATE_KEY='ux29:rehab:date';
 let stored=null, preview=null, busy=false, opened=false, pageToken=0, zoom=1;
 let originOverflow='', pinch=null;
 const byId=id=>document.getElementById(id);
-const allowed=()=>Boolean(key&&state&&db)&&!document.hidden;
+const allowed=()=>Boolean(key&&state&&db)&&!document.hidden&&!maintenanceAction&&!resetInProgress;
 function localDate(iso){
  const d=new Date(iso);
  if(!Number.isFinite(d.getTime()))return '';
@@ -197,7 +197,10 @@ async function confirmPhoto(){
   const [photoCipher,dateCipher]=await Promise.all([encryptObj(chosen,accessKey),encryptObj({savedAt:now},accessKey)]);
   if(token!==pageToken||!allowed()||accessKey!==key)throw Error('画面またはロック状態が変更されました');
   // Two encrypted records replaced in ONE transaction, so failed writes retain the old image.
-  await idbApplyChanges([[PHOTO_KEY,photoCipher],[DATE_KEY,dateCipher]]);
+  await orderedDataWrite(async()=>{
+   if(token!==pageToken||!allowed()||accessKey!==key)throw Error('画面またはロック状態が変更されました');
+   await idbApplyChanges([[PHOTO_KEY,photoCipher],[DATE_KEY,dateCipher]]);
+  });
   if(token!==pageToken||!allowed()||accessKey!==key)return;
   stored={photo:chosen,savedAt:now};preview=null;
   setHeader(now);showCurrent();status('保存完了。新しい写真と撮影日へ入れ替えました。','ok');
