@@ -1,0 +1,77 @@
+/* UX51: hide only the initial explanatory block, retain live feedback. */
+@media screen{
+ #modal #ux33RoundColumn #ux27Status.ux51-static-status:not([data-kind]){display:none!important}
+ /* Retain the essential offline-use reminder inside the existing mic button, not below it. */
+ #modal #ux33RoundColumn #ux27Start[data-mic-state="idle"]:not(:disabled) .ux39-voice-label::after{
+  content:"通信OFFで使用";display:block;font-size:10px;font-weight:600;line-height:1.25;color:inherit;
+ }
+}
+@media screen and (min-width:691px){
+ /* A closed document row remains visible. Only the memo pane scrolls if space is tight. */
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed{overflow-y:hidden}
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed > #ux27Panel{
+  flex:0 1 auto!important;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
+ }
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn > .ux33-docs-fold{flex:0 0 auto}
+}
+
+/* UX51 FIX02: reserve the left collapsed row; remove the visual footer. */
+@media screen and (min-width:691px){
+ #modal #tabbody.ux33-layout-ready .basic-information.ux51-extra-closed{
+  display:flex;flex-direction:column;min-height:0;overflow-y:hidden;padding-bottom:3px;
+ }
+ #modal #tabbody.ux33-layout-ready .basic-information.ux51-extra-closed > .basic-form-rows{
+  flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;
+ }
+ #modal #tabbody.ux33-layout-ready .basic-information > .basic-extra{
+  flex:0 0 auto;margin-top:3px;padding-top:2px;
+ }
+ #modal #tabbody.ux33-layout-ready .basic-information.ux51-extra-closed > .basic-form-rows{
+  gap:clamp(3px,.5dvh,6px);
+ }
+}
+
+@media screen{
+ /* Visually remove the footer; retain its text for the address control's accessible description. */
+ #modal #tabbody.ux33-layout-ready .basic-information > .basic-private-hint{display:none!important}
+}
+
+/* UX51 FIX04: use spare right-column height for the two memo areas.
+   Keep the document summary visible, retain all controls and internal scrolling. */
+@media screen and (min-width:691px){
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed > #ux27Panel{
+  flex:1 1 0!important;display:flex;flex-direction:column;min-height:0;
+ }
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed > #ux27Panel > *{
+  flex-shrink:0;
+ }
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed #ux27Panel > .ux33-latest-details[open]{
+  flex:1 1 160px;min-height:calc(var(--ux51-latest-summary-h,34px) + 72px);position:relative;overflow:hidden;
+ }
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed #ux27Panel > .ux33-latest-details[open] .ux27-latest{
+  /* FIX05: use measured summary height, not a percentage of a content-sized detail. */
+  position:absolute;top:var(--ux51-latest-summary-h,34px);bottom:7px;left:6px;right:6px;
+  box-sizing:border-box;height:auto;min-height:0;max-height:none!important;margin:0!important;
+  overflow-y:auto;display:flex;flex-direction:column;overscroll-behavior-y:contain;
+ }
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed #ux27Panel .ux27-latest > *{
+  flex-shrink:0;
+ }
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed #ux27Panel .ux27-latest textarea.ux42-inline-note{
+  flex:1 1 58px;height:auto!important;max-height:none!important;
+ }
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed #ux27Panel > #ux27Text{
+  flex:1 1 100px;min-height:54px;max-height:none;
+ }
+}
+
+/* UX51 FIX06: reserve the history summary by allowing both text areas to
+   shrink after saving. Keep the save confirmation visible on one line. */
+@media screen and (min-width:691px){
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed #ux27Panel > #ux27Status.ux51-saved-status[data-kind="ok"]{
+  margin:3px 0;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ }
+ #modal #tabbody.ux33-layout-ready #ux33RoundColumn.ux51-docs-closed #ux27Panel > #ux27History:not([open]){
+  flex:0 0 auto;
+ }
+}
