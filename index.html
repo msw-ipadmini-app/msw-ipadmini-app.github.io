@@ -58,11 +58,13 @@
 <!-- UX45: screen-only one-line top header; no patient or print changes. -->
 <link rel="stylesheet" href="ux45-topbar-single-row.css?v=ux45-topbar-hide-version-20261215-v2" />
 <link rel="stylesheet" href="ux47-settings-grouping.css?v=ux47-settings-20261215-v1" />
+<!-- UX48: patient-list search toolbar only. -->
+<link rel="stylesheet" href="ux48-doctor-search.css?v=ux48-20261216-v1" />
 </head>
 <body>
 <div id="app"><p style="padding:24px;color:#b91c1c;font-weight:600">実務試用版を読み込み中です。表示が進まない場合は通信状態とアプリ更新を確認してください。患者データの取り込み前に最新版表示と在院患者数を確認してください。</p></div>
 <input id="fileInput" type="file" hidden />
-<script src="app.js?v=unlock-diagnose-20261127-v1" integrity="sha384-T4an3aLJtEbiUIpaHG5MzgLhkbIZYZf7cqelvhXy6s0TYHSHOak2QAqAELTbQ3zm" crossorigin="anonymous"></script>
+<script src="app.js?v=ux48-20261216-v1" integrity="sha384-mdUZXepL2brN65oV58XozSnpCJJftDlwmUXcSt5p0d8nrL63DeQdoykW/cdgW4SG" crossorigin="anonymous"></script>
 <script src="rx035-addon.js?v=jp01-rx046-20261028" integrity="sha384-43yEWEVKDSJRCeDWybaeQDaOkmx6CzFSgHE5I1KNHiBR1ICPgDlgJtbSGWzRMF0Y" crossorigin="anonymous"></script>
 <script src="rx036-master-editor.js?v=ux06-drug-return-20261105-v1" integrity="sha384-iXeYApekeWM8YsFX3d0VBmGvX/vFCqCQ5S6ZRYaums0Eaj5UnNri8J/BOXY4FiQz" crossorigin="anonymous"></script>
 <script src="rx037-structured-editor.js?v=jp01-rx046-20261028" integrity="sha384-G01Hj9bcizkG9zxNu5/NLGfCHwyhBOMeq4LRezr0IO/wdxR4F+fJaJt2uv2aSulQ" crossorigin="anonymous"></script>
@@ -81,14 +83,14 @@
 <script src="kana05-new-patient-ime.js?v=kana05-new-ime-dev-20261102" integrity="sha384-dnFNH7z/1Rj4CNnc6lY5FCcJ8ok6qyn1zIXDmSVbNQTxGHvJLQ+RNvmiurQMjWD2" crossorigin="anonymous"></script>
 <script src="ptb01-patient-text-backup.js?v=ptb01-dev1-20261102" integrity="sha384-lfKnjG8af4gjJ0DrnkxvLzIcMPzuPc8gFfydUJ2xBFsmyMmVoyWLvywBkbCrqSal" crossorigin="anonymous"></script>
 <script src="ptb02-backup-inspector.js?v=ptb02-verify-v1-20261102" integrity="sha384-oE+jXvPv9lej3VphYOBtnKUixDNx0oKGQK3bb/07F1G1CDUK9itgcNgWgal4GBB1" crossorigin="anonymous"></script>
-<script src="ux01-scroll-return.js?v=ux01-scroll-ux28-20261128-v1" integrity="sha384-g3P49cJbfV4XCNZnmufXjdj0q8ABAHuife8kyWckAb04bUZSgS7kfMJxaZfJ+P1v" crossorigin="anonymous"></script>
+<script src="ux01-scroll-return.js?v=ux48-20261216-v1" integrity="sha384-sOPhFb7+44s/R5GV/lRDuWTh+m+2OPqc6IGnJpV7xSW2/Mlw88GFsoojQNB/i9fH" crossorigin="anonymous"></script>
 <script src="ux02-journal-discharge.js?v=ux02-journal-discharge-20261104-v1" integrity="sha384-mitTfat6H5tttb/e09mVVxgSGftLjkDPpr5/rQ2hhKAe5+Xlfak2ukjm6ikHT9Gr" crossorigin="anonymous"></script>
 <script src="ux03-journal-patient-view.js?v=ux03-journal-patient-view-20261104-v1" integrity="sha384-cixzayXH/f3TMV/uebxr//HQngu/5PQ7b+/k1JsYYG2u7Bu3yaaqxeXNXgRR0tjb" crossorigin="anonymous"></script>
 <script src="ux07-morning-print-fourup.js?v=ux07-fourup-20261105-v1" integrity="sha384-oCjEojOSJ+rzfLHtAKxFw2PukTDnTw1ltsAdHAbo2cPTb3eKsrq5srJh10teL+AR" crossorigin="anonymous"></script>
-<script src="ux08-bed-search-return.js?v=ux08-transfer-return-20261106-v3" integrity="sha384-pTUhTjiKQNm5HiCwxLD3j24aUrU6L9Hop/SxHRzijigKOHpgPSXpOmVfXOVzw7gC" crossorigin="anonymous"></script>
+<script src="ux08-bed-search-return.js?v=ux48-20261216-v1" integrity="sha384-RYZOw3lPiEeia1bZfbSBPUktf6qO+DGzW7DRpvKXQUP3Pb1svE2LryR0FVbiFCSz" crossorigin="anonymous"></script>
 <script src="ux18-ux10-move-bridge.js?v=ux18-20261119-v1"></script>
-<script src="ux12-tray-visibility.js?v=ux13-20261112-v1"></script>
-<script src="ux18-patient-search-destination.js?v=ux18-compact-20261119-v2"></script>
+<script src="ux12-tray-visibility.js?v=ux48-20261216-v1"></script>
+<script src="ux18-patient-search-destination.js?v=ux48-20261216-v1"></script>
 <script src="ux14-journal-scan-hide.js?v=ux14-20261113-v1"></script>
 <script src="ux15-discharge-doctor.js?v=ux15-20261118-v1"></script>
 <script src="ux16-journal-entry-scroll.js?v=ux16-20261118-v1"></script>
@@ -109,7 +111,7 @@
 <!-- UX23: remove only obsolete prescription-print toolbar buttons after direct AirPrint binding. -->
 <script src="ux23-print-cleanup.js?v=ux23-20261125-v1"></script>
 <!-- UX24: attach meeting-list presentation and encrypted dated-note append after other list addons. -->
-<script src="ux24-santherese-history.js?v=ux34-fix01-20261204-v2"></script>
+<script src="ux24-santherese-history.js?v=ux48-20261216-v1"></script>
 <!-- UX26: add occupancy highlighting to the existing bed picker; keep selection/save unchanged. -->
 <script src="ux26-bed-picker-occupancy.js?v=ux26-20261126-v1"></script>
 <!-- UX27: encrypted rounds notes; any optional UI error must not block patient listing. -->

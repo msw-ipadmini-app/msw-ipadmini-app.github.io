@@ -50,7 +50,7 @@ if(typeof ResizeObserver!=='undefined'){
 }
 function refresh(){
   const tray=document.getElementById('ux10Tray');
-  document.body.classList.toggle('ux12-searching',!!document.getElementById('q')?.value.trim());
+  document.body.classList.toggle('ux12-searching',patientListHasTextOrDoctor());
   if(!tray||!document.body.classList.contains('ux10-active')){
     document.body.classList.remove('ux12-tray-hidden');return;
   }
@@ -58,7 +58,7 @@ function refresh(){
   // A fixed footer otherwise covers the last room even with scroll padding.
   // When search ends, restore UX10's original fixed body-level placement.
   const searchList=document.getElementById('patientList');
-  const inSearch=!!document.getElementById('q')?.value.trim()&&!!searchList;
+  const inSearch=patientListHasTextOrDoctor()&&!!searchList;
   if(inSearch){
     const targetParent=searchList.parentNode;
     if(tray.parentNode!==targetParent||tray.nextSibling!==searchList)
