@@ -27,3 +27,15 @@
 @media screen and (max-width:480px){
  #main .hero #ux29MemoActions{flex-wrap:wrap!important}
 }
+
+/* UX52: two independently stored document sets; keep the photo viewport flexible. */
+#ux49Page .ux52-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#ux49Page .ux52-tabs .btn{min-height:44px;white-space:normal;line-height:1.35;padding:8px;font-size:13px}
+#ux49Page .ux52-tabs .btn[aria-pressed="true"]{background:#d9f2ee;border-color:#188375;color:#0e514a;font-weight:750}
+#ux49Page .ux52-category{font-weight:700;font-size:13px;color:#274b60}
+#ux49Page .ux52-tools{gap:8px;flex-wrap:wrap}
+#ux49Page .ux52-tools #ux52PageCount{min-width:65px;font-variant-numeric:tabular-nums}
+#ux49Page .ux52-tool-divider{width:1px;min-width:1px;height:24px;background:#cbd5df}
+#ux49Page .ux49-actions .btn{padding:7px 10px;font-size:13px}
+#ux49Page .ux49-actions #ux52Delete,#ux49Page .ux49-actions #ux52RemoveDraft{color:#9b2c2c}
+@media(max-width:480px){#ux49Page .ux52-tabs .btn{font-size:12px}#ux49Page .ux52-tools{gap:4px}#ux49Page .ux52-tools .btn{min-width:40px}}

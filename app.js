@@ -2239,6 +2239,20 @@ async function renderSettings(){
 }
 // UX49: these document pairs are independent encrypted records, not patient attachments.
 const AUX_DOCUMENT_PAIRS=[['ux29:rehab:date','ux29:rehab:photo'],['ux49:conference:date','ux49:conference:photo']];
+
+// UX52: separate encrypted weekly document sets; existing patient and backup schemas are unchanged.
+const UX52_DOC_KEYS=Object.freeze({
+ targets:Object.freeze(['ux52:targets:date','ux52:targets:photos']),
+ results:Object.freeze(['ux52:results:date','ux52:results:photos'])
+});
+const UX52_MAX_PAGES=12;
+function validateUX52DocumentSet(date,photos){
+ if(!date||!Array.isArray(photos)||photos.length>UX52_MAX_PAGES||date.count!==photos.length||
+    (photos.length?typeof date.savedAt!=='string'||!Number.isFinite(Date.parse(date.savedAt)):date.savedAt!==null))
+  throw Error('検討会資料の日付または枚数が不正です');
+ for(const photo of photos)validateStoredPhoto(photo);
+ return true;
+}
 async function reencryptAuxDocuments(oldKey,newKey){
  const records=[];
  for(const [dateKey,photoKey] of AUX_DOCUMENT_PAIRS){
@@ -2249,6 +2263,14 @@ async function reencryptAuxDocuments(oldKey,newKey){
   if(!date||typeof date.savedAt!=='string'||!Number.isFinite(Date.parse(date.savedAt)))throw new Error('回診・検討会資料の日付が不正です');
   validateStoredPhoto(photo);
   records.push([dateKey,await encryptObj(date,newKey)],[photoKey,await encryptObj(photo,newKey)]);
+ }
+ for(const [dateKey,photosKey] of Object.values(UX52_DOC_KEYS)){
+  const [dateCipher,photosCipher]=await Promise.all([idbGet(dateKey),idbGet(photosKey)]);
+  if(dateCipher===undefined&&photosCipher===undefined)continue;
+  if(!dateCipher||!photosCipher)throw Error('検討会資料の保存内容に不整合があります');
+  const [date,photos]=await Promise.all([decryptObj(dateCipher,oldKey),decryptObj(photosCipher,oldKey)]);
+  validateUX52DocumentSet(date,photos);
+  records.push([dateKey,await encryptObj(date,newKey)],[photosKey,await encryptObj(photos,newKey)]);
  }
  return records;
 }
