@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261217-ux52-conference-multi-v1';
+const CACHE=CACHE_PREFIX+'20261217-ux52-fix01-date-refresh-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -69,8 +69,8 @@ const ASSETS=[
   './ux49-conference.css?v=ux52-20261217-v1',
   './ux50-patient-header.css?v=ux50-20261216-v1',
   './ux51-docs-visibility.css?v=ux51-fix06-20261216-v7',
-  './ux29-rehab.js?v=ux49-20261216-v1',
-  './ux49-conference.js?v=ux52-20261217-v1',
+  './ux29-rehab.js?v=ux52-fix01-20261217-v1',
+  './ux49-conference.js?v=ux52-fix01-20261217-v1',
   './ux50-patient-header.js?v=ux50-20261216-v1',
   './ux51-docs-visibility.js?v=ux51-fix07-20261216-v8',
   './ux30-round.css?v=ux30-right-edge-20261130-v2',

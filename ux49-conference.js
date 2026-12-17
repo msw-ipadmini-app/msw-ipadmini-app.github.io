@@ -24,7 +24,9 @@ function status(message,kind='info'){
  const el=byId('ux49Status');if(el){el.textContent=message;el.dataset.kind=kind;}
 }
 function newest(dates){return dates.filter(Boolean).sort((a,b)=>Date.parse(b)-Date.parse(a))[0]||null;}
-function setHeader(date){
+let headerGeneration=0;
+function setHeader(date,fromRefresh=false){
+ if(!fromRefresh)headerGeneration++;
  const b=byId('ux49Open');if(b)b.textContent=(date?localDate(date):'未登録')+' サン・テレーズ検討会';
 }
 async function readDate(kind,accessKey){
@@ -61,14 +63,26 @@ async function readSet(kind,accessKey){
  if(!date||typeof date.savedAt!=='string'||!Number.isFinite(Date.parse(date.savedAt)))throw Error('旧保存日付が不正です');
  return {savedAt:date.savedAt,photos:[photo]};
 }
-async function refreshButton(){
- if(!allowed())return;
- const accessKey=key;
- try{
-  const dates=await Promise.all(Object.keys(labels).map(k=>readDate(k,accessKey)));
-  if(allowed()&&key===accessKey)setHeader(newest(dates));
- }catch(_){if(allowed()&&key===accessKey&&byId('ux49Open'))byId('ux49Open').textContent='⚠ 検討会（確認が必要）';}
-}
+// UX52-FIX01: defer the read until the patient-list render settles.
+ // Retry only the tiny encrypted date metadata; never read or write photos here.
+ function scheduleButtonDate(){
+  const node=byId('ux49Open'),accessKey=key,token=++headerGeneration;
+  if(!node||!accessKey)return;
+  let appliedText=null,successful=false;
+  const current=()=>token===headerGeneration&&allowed()&&key===accessKey&&node.isConnected&&byId('ux49Open')===node;
+  async function attempt(last){
+   if(!current()||(successful&&node.textContent===appliedText))return;
+   try{
+   const dates=await Promise.all(Object.keys(labels).map(k=>readDate(k,accessKey)));
+   const date=newest(dates);
+    if(!current())return;
+    setHeader(date,true);appliedText=node.textContent;successful=true;
+   }catch(_){
+    if(last&&current()&&!successful)node.textContent='⚠ 検討会（確認が必要）';
+   }
+  }
+  [0,180,700,1800,3200].forEach((delay,i)=>setTimeout(()=>{void attempt(i===4)},delay));
+ }
 function ensureButton(){
  if(!allowed())return;
  const hero=document.querySelector('#main .hero'),anchor=byId('ux29Open'),group=byId('ux29MemoActions');
@@ -80,7 +94,7 @@ function ensureButton(){
   anchor.insertAdjacentElement('afterend',b);b.addEventListener('click',()=>{void openPage()});
  }
  if(anchor.nextElementSibling!==b)anchor.insertAdjacentElement('afterend',b);
- void refreshButton();
+ scheduleButtonDate();
 }
 const originalRender=window.renderPatients;
 if(typeof originalRender==='function')window.renderPatients=function(...args){const out=originalRender.apply(this,args);try{ensureButton()}catch(_){}return out};
