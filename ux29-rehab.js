@@ -19,7 +19,9 @@ function localDate(iso){
 function status(message,kind='info'){
  const el=byId('ux29Status');if(el){el.textContent=message;el.dataset.kind=kind;}
 }
-function setHeader(date){
+let headerGeneration=0;
+function setHeader(date,fromRefresh=false){
+ if(!fromRefresh)headerGeneration++;
  const b=byId('ux29Open');
  if(b)b.textContent=(date?localDate(date):'未登録')+' 回診情報';
  const h=byId('ux29Title');
@@ -34,19 +36,28 @@ async function readStored(accessKey){
  if(!meta||typeof meta.savedAt!=='string'||!Number.isFinite(Date.parse(meta.savedAt)))throw Error('保存日付が不正です');
  return {savedAt:meta.savedAt,photo};
 }
-async function refreshButton(){
- if(!allowed())return;
- const active=key;
- try{
-  const record=await idbGet(DATE_KEY);
-  const value=record?await decryptObj(record,active):null;
-  if(!allowed()||active!==key)return;
-  if(value&&!Number.isFinite(Date.parse(value.savedAt)))throw Error('日付情報の検証に失敗');
-  setHeader(value?.savedAt||null);
- }catch(_){
-  const b=byId('ux29Open');if(b)b.textContent='⚠ 回診情報（確認が必要）';
+// UX52-FIX01: defer the read until the patient-list render settles.
+ // Retry only the tiny encrypted date metadata; never read or write photos here.
+ function scheduleButtonDate(){
+  const node=byId('ux29Open'),accessKey=key,token=++headerGeneration;
+  if(!node||!accessKey)return;
+  let appliedText=null,successful=false;
+  const current=()=>token===headerGeneration&&allowed()&&key===accessKey&&node.isConnected&&byId('ux29Open')===node;
+  async function attempt(last){
+   if(!current()||(successful&&node.textContent===appliedText))return;
+   try{
+   const record=await idbGet(DATE_KEY);
+   const value=record?await decryptObj(record,accessKey):null;
+   if(value&&!Number.isFinite(Date.parse(value.savedAt)))throw Error('日付情報の検証に失敗');
+   const date=value?.savedAt||null;
+    if(!current())return;
+    setHeader(date,true);appliedText=node.textContent;successful=true;
+   }catch(_){
+    if(last&&current()&&!successful)node.textContent='⚠ 回診情報（確認が必要）';
+   }
+  }
+  [0,180,700,1800,3200].forEach((delay,i)=>setTimeout(()=>{void attempt(i===4)},delay));
  }
-}
 function ensureButton(){
  if(!allowed())return;
  const hero=document.querySelector('#main .hero');
@@ -72,7 +83,7 @@ function ensureButton(){
  }
  if(anchor.parentElement!==group)group.appendChild(anchor);
  if(b.parentElement!==group)group.appendChild(b);
- void refreshButton();
+ scheduleButtonDate();
 }
 const originalRender=window.renderPatients;
 if(typeof originalRender==='function'){
