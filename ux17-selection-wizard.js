@@ -124,7 +124,7 @@
   function configure(panel,resolved,identity,patient){
     panel.replaceChildren(make('h4','','② 規格・数量・用法を設定'));
     info(panel,'notice','選択した薬剤：'+resolved.drug['薬名']+'（'+resolved.label+'）');
-    info(panel,'safety','選択した銘柄名を電子カルテと照合してください。規格は手入力です。');
+    info(panel,'safety','選択した銘柄名を電子カルテと照合してください。規格は手入力です。別銘柄への変更可否は判定しません。');
     const form=make('div','ux17-wizard-inputs');
     form.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0';
     const strengthManual=input('text','例：10mg',60);

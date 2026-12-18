@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261217-ux52-fix01-date-refresh-v1';
+const CACHE=CACHE_PREFIX+'20261218-ux53-med-search-v5';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -23,7 +23,7 @@ const ASSETS=[
   './rx043-compact-editor.js?v=jp01-rx046-20261028',
   './rx048-master-clean-layout.js?v=rx048-compact-20261118-v1',
   './rx049-category-filter.js?v=rx049-category-search-20261118-v1',
-  './rx045-patient-brand-search.js?v=jp01-rx046-20261028',
+  './rx045-patient-brand-search.js?v=ux53-kana-20261218-v2',
   './rx046-strength-sort.js?v=jp01-rx046-20261028',
   './rx047-drug-master-backup.js?v=rx047-litev01-20261031',
   './ux05-drug-review-progress.js?v=ux05-review-20261104-v1',
@@ -48,8 +48,8 @@ const ASSETS=[
   './ux17-patient-med-layout.js?v=ux17-20261118-v1',
   './ux17-medication-compact-list.js?v=ux19-quantity-20261120-v1',
   './ux17-existing-medication-edit.js?v=ux19-edit-20261120-v1',
-  './ux17-generic-choices.js?v=ux17-20261118-v1',
-  './ux17-selection-wizard.js?v=ux19-register-20261120-v1',
+  './ux17-generic-choices.js?v=ux53-kana-20261218-v2',
+  './ux17-selection-wizard.js?v=ux53-20261218-v1',
   './ux17-prescription-print.js?v=ux19-print-20261120-v1',
   './ux20-inline-print-return.js?v=ux20-morning-print-cssfix-20261120-v3',
   './ux20-native-share-prescription.js?v=ux20-native-share-20261120-v1',
@@ -108,6 +108,9 @@ const ASSETS=[
   './ux33-fix05-toprow-previous-memo.js?v=ux33-fix05-20261202-v1',
   './ux33-fix06-care-beside-genogram.js?v=ux33-fix06-20261202-v1',
   './ux33-fix07-care-one-line-remarks-fill.js?v=ux51-fix03-20261216-v4',
+  './rx050-master-link.js?v=ux53-edit-20261218-v5',
+  './ux53-med-search-layout.css?v=ux53-20261218-v1',
+  './ux53-med-search-layout.js?v=ux53-20261218-v2',
   './manifest.webmanifest', './icon.svg', './icon-apple.svg',
   './icon-192.png', './icon-512.png'
 ];

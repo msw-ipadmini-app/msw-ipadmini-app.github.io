@@ -20,11 +20,67 @@
     style.textContent=[
       '#patientDrugResults .rx050PendingMaster{background:#fff5e6!important;border:2px solid #e9ae5a!important;border-radius:10px;padding:9px;}',
       '#patientDrugResults .rx050MasterPill{font-size:12px;font-weight:700;border:1px solid #d9a367;border-radius:99px;padding:3px 9px;background:#fff0d5;color:#85501b;margin-left:8px;}',
-      '#patientDrugResults .rx050MasterEdit{display:block;margin:5px 0 12px;max-width:100%;white-space:normal;text-align:left;}',
+      '@media screen{#patientDrugResults .ux53CandidateRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0;min-width:0;}', 
+      '#patientDrugResults .ux53CandidateRow.ux53GenericRow{margin-inline-start:20px;margin-block-start:6px;background:#e9f5ff!important;border:1px solid #a4c9e4!important;border-radius:9px;}',
+      '#patientDrugResults .ux53CandidateRow>.patient-med-hit{min-width:0;cursor:pointer;border:0;padding:6px 2px;}', 
+      '#patientDrugResults .ux53CandidateRow>.patient-med-hit:focus-visible{outline:2px solid #178c81;outline-offset:2px;border-radius:6px;}', 
+      '#modal #patientDrugResults .ux53CandidateInfo{display:grid;grid-template-columns:minmax(100px, 1fr) minmax(0, 2fr);align-items:start;gap:12px;width:100%;}', 
+      '#modal #patientDrugResults .ux53CandidateInfo>strong{font-size:20px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;}', 
+      '#modal #patientDrugResults .ux53CandidateDetails{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 12px;min-width:0;font-size:13px;line-height:1.4;}', 
+      '#modal #patientDrugResults .ux53PricePair{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;}', 
+      '#modal #patientDrugResults .ux53Strength{font-weight:600;}', 
+      '#modal #patientDrugResults .ux53Price{color:var(--muted);}', 
+      '#modal #patientDrugResults .ux53Effect{flex:1 1 120px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;}', 
+      '@media(max-width:600px){#modal #patientDrugResults .ux53CandidateInfo{grid-template-columns:minmax(0,1fr);gap:5px;}}',
+      '#patientDrugResults .ux53HiddenChoice{display:none!important;}', 
+      '#patientDrugResults .ux53EditActions{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:98px;min-width:98px;}', 
+      '#patientDrugResults .ux53EditActions>.rx050MasterPill{margin:0;padding:3px 4px;font-size:11px;white-space:nowrap;text-align:center;}', 
+      '#patientDrugResults .ux53EditActions>.rx050MasterEdit{display:block;margin:0;min-width:64px;min-height:44px;white-space:nowrap;text-align:center;}}',
       '#rx050ReturnPanel{padding:11px 13px;margin:8px 0 12px;background:#eef8f6;border:1px solid #a5d5cc;border-radius:10px;}',
       '#rx050ReturnPanel button{min-height:44px;white-space:normal;}'
     ].join('\n');
     document.head.appendChild(style);
+  }
+  // Display-only: retain each brand's own validated strength/price pair.
+  function layoutCandidate(card,title,master,kind,brandIndex){
+    const info=title?.parentElement;
+    if(!info||!Number.isSafeInteger(brandIndex))return;
+    const price=window.RX045.pricesFor(master,kind,brandIndex);
+    const details=document.createElement('div');
+    details.className='ux53CandidateDetails';
+    if(price?.displayRows?.length){
+      for(const item of price.displayRows){
+        const pair=document.createElement('div');
+        pair.className='ux53PricePair';
+        const strength=document.createElement('span');
+        strength.className='ux53Strength';
+        strength.textContent=item.strength;
+        const value=document.createElement('span');
+        value.className='ux53Price';
+        value.textContent=item.price?item.price+'円':'薬価未入力';
+        pair.append(strength,value);
+        details.append(pair);
+      }
+    }else{
+      const fallback=document.createElement('span');
+      fallback.className='ux53Price';
+      fallback.textContent=price?.preview||'規格・薬価未登録';
+      details.append(fallback);
+    }
+    // The master group already supplies the effect on the originator row.
+    // Keep each generic's own strength and price even when they differ.
+    if(kind==='original'){
+      const effect=typeof medEffectAndGenerics==='function'
+        ?medEffectAndGenerics(master).effect:String(master['薬効']||'').trim();
+      if(effect){
+        const node=document.createElement('span');
+        node.className='ux53Effect';
+        node.textContent=effect;
+        details.append(node);
+      }
+    }
+    info.classList.add('ux53CandidateInfo');
+    info.replaceChildren(title,details);
   }
   function decorateResults(){
     if(!key||!state||!selectedPatient||activeTab!=='medications')return;
@@ -39,22 +95,44 @@
       const index=Number(rawIndex);
       if(!Number.isSafeInteger(index)||index<0||index>=(state.drugs||[]).length)continue;
       const master=state.drugs[index];
-      if(!master||master.ux05ReviewDone===true)continue;
-      card.classList.add('rx050PendingMaster');
+      if(!master||card.parentElement?.classList.contains('ux53CandidateRow'))continue;
       const title=card.querySelector('strong');
-      if(title){
+      const row=document.createElement('div');
+      row.className='ux53CandidateRow';
+      const kind=choice.classList.contains('rx045Choose')?choice.dataset.kind:choice.dataset.ux17Kind;
+      if(kind==='generic')row.classList.add('ux53GenericRow');
+      const actions=document.createElement('div');
+      actions.className='ux53EditActions';
+      if(master.ux05ReviewDone!==true){
+        row.classList.add('rx050PendingMaster');
         const pill=document.createElement('span');
         pill.className='rx050MasterPill';
         pill.textContent='マスター要確認';
-        title.insertAdjacentElement('afterend',pill);
+        actions.appendChild(pill);
       }
-      // MUST be a sibling, NOT a child of .rx045Candidate. UX17 treats
-      // candidate card clicks as "register this prescription" by design.
+      // Remove redundant visible brand numbering; the hidden choice's explicit
+      // identity and the selection wizard's brand label are preserved.
+      const brandIndex=Number(choice.classList.contains('rx045Choose')?choice.dataset.brand:choice.dataset.ux17Brand);
+      layoutCandidate(card,title,master,kind,brandIndex);
+      // The original selection control holds the explicit brand identity
+      // used by the existing delegated wizard. Hide only its presentation.
+      choice.hidden=true;choice.classList.add('ux53HiddenChoice');
+      card.tabIndex=0;card.setAttribute('role','button');
+      card.setAttribute('aria-label',(title?.textContent||'薬剤')+(kind==='generic'?'（後発品）':'（先発品）')+'を選定');
+      card.addEventListener('keydown',event=>{
+        if(event.key!=='Enter'&&event.key!==' ')return;
+        event.preventDefault();card.click();
+      });
+      // Edit remains a sibling of the selection card so the existing
+      // capture-phase wizard never interprets an edit click as selection.
       const edit=document.createElement('button');
       edit.type='button';edit.className='btn secondary rx050MasterEdit';
-      edit.textContent='マスターを確認・編集（任意）';
+      edit.textContent='編集';
+      edit.setAttribute('aria-label',(title?.textContent||'薬剤')+'の薬情マスターを編集');
       edit.addEventListener('click',()=>openMaster(index,master));
-      card.insertAdjacentElement('afterend',edit);
+      card.insertAdjacentElement('beforebegin',row);
+      actions.appendChild(edit);
+      row.append(card,actions);
     }
   }
   function clearPending(){pending=null;editorTouched=false;}

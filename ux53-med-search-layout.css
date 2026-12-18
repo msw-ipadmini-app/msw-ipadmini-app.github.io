@@ -1,0 +1,13 @@
+/* UX53: compact heading, full-width, legible search control. */
+@media screen{
+ #modal #tabbody .patient-med-page .ux53-med-search{padding:10px 12px}
+ #modal #tabbody .patient-med-page .ux53-med-search>h3{margin:0 0 7px;font-size:17px;line-height:1.35}
+ #modal #tabbody .patient-med-page .ux53-med-search .patient-med-query-label{display:block;margin:0}
+ #modal #tabbody .patient-med-page .ux53-med-search #patientDrugQuery{
+  display:block;box-sizing:border-box;width:100%;max-width:none;min-width:0;
+  height:48px;min-height:48px;margin:0;padding:9px 12px;font-size:17px;line-height:1.4;
+  border:1px solid #8caab2;border-radius:9px;
+ }
+ #modal #tabbody .patient-med-page .ux53-med-search #patientDrugResults:empty{display:none}
+ #modal #tabbody .patient-med-page .ux53-med-search #patientDrugResults:not(:empty){margin-top:8px}
+}

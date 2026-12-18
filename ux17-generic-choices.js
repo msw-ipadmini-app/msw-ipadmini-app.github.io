@@ -8,7 +8,9 @@
   if(window.__MSW_UX17_GENERIC_CHOICES_INSTALLED__)return;
   if(typeof drawPatientDrugResults!=='function'||!window.RX045?.selectionList)return;
   window.__MSW_UX17_GENERIC_CHOICES_INSTALLED__=true;
-  const norm=text=>String(text??'').trim().normalize('NFKC').toLocaleLowerCase('ja');
+  // UX53: use the same kana matching for related generics as RX045.
+  const norm=text=>String(text??'').trim().normalize('NFKC').toLocaleLowerCase('ja')
+    .replace(/[\u3041-\u3096\u309D\u309E]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
 
   function drawRelatedGenerics(){
     const queryInput=document.querySelector('#patientDrugQuery');
