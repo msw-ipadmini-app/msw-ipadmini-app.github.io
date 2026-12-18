@@ -9,7 +9,10 @@
   if(typeof drawPatientDrugResults!=='function'||typeof medSnapshot!=='function')return;
   const oldDraw=drawPatientDrugResults;
   const name=s=>String(s??'').trim();
-  const norm=s=>name(s).normalize('NFKC').toLocaleLowerCase('ja');
+  // UX53: normalize kana only when matching search text. Keep original names
+  // and product identities unchanged for selection, storage and printing.
+  const norm=s=>name(s).normalize('NFKC').toLocaleLowerCase('ja')
+    .replace(/[\u3041-\u3096\u309D\u309E]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
   const numeral=n=>n>=1&&n<=20?String.fromCodePoint(0x245f+n):String(n);
   function brandOf(drug,kind,brandIndex){
     if(!drug||!Number.isSafeInteger(brandIndex)||brandIndex<0)return null;
@@ -81,13 +84,13 @@
       // original/generic. Only confirmed positive values form suggestions.
       const list=rows.filter(r=>r.price).map(r=>r.strength+'('+r.price+')').join('');
       if(list.length>650)return {text:'',preview:'規格が多いため薬価候補を手動確認'};
-      return {text:list,preview:rows.length
+      return {text:list,displayRows:rows,preview:rows.length
         ?rows.map(r=>r.strength+'：'+(r.price?r.price+'円':'薬価未入力')).join(' ／ ')
         :'規格・薬価未登録'};
     }
     if(kind==='original'&&brandIndex===0&&brand.raw){
       const conservative=typeof medPriceChoices==='function'?medPriceChoices(brand.raw):[];
-      return {text:brand.raw,preview:conservative.length?
+      return {text:brand.raw,displayRows:conservative.map(r=>({strength:name(r.strength),price:name(r.unitPrice)})),preview:conservative.length?
         conservative.map(r=>name(r.strength)+'：'+name(r.unitPrice)+'円').join(' ／ '):
         '旧薬価データ（規格・価格は手動確認）'};
     }
