@@ -69,10 +69,12 @@
     notes.insertBefore(feedback,picker);
     let all=[];
     function update(){
-      const query=normalize(search.value);
+      const query=rx038MasterSearchNormalize(search.value);
+      // Preserve explicit custom-entry mode even before the first character.
+      const manual=select.value===OTHER;
       const original=editor.querySelector('input[name="category"]');
       const current=String(original?.value??'').trim();
-      const filtered=query?all.filter(name=>normalize(name).includes(query)):all;
+      const filtered=query?all.filter(name=>rx038MasterSearchNormalize(name).includes(query)):all;
       // Keep the current category visible in the dropdown even if it is
       // outside the current filter. Typing NEVER changes the saved value.
       const selected=all.find(x=>normalize(x)===normalize(current));
@@ -82,7 +84,7 @@
         option(select,selected,'現在の分類：'+selected);
       for(const cat of filtered)option(select,cat,cat);
       option(select,OTHER,'＋ その他（手入力）');
-      select.value=(selected||current)?(selected||OTHER):'';
+      select.value=manual?OTHER:(selected||current)?(selected||OTHER):'';
       if(!query){
         feedback.textContent=all.length
           ?all.length+'件の登録済み分類から選択できます'

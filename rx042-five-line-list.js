@@ -88,7 +88,7 @@
     const root=document.querySelector('#drugList');
     if(!root)return;
     const cards=Array.from(root.querySelectorAll('.drug-list article.drug'));
-    const q=txt(document.querySelector('#dq')?.value).toLowerCase();
+    const q=rx038MasterSearchNormalize(document.querySelector('#dq')?.value);
     const shown=(state?.drugs||[]).filter(d=>!q||rx038MasterSearchText(d).includes(q)).slice(0,100);
     if(cards.length!==shown.length)return;
     for(let i=0;i<cards.length;i++)renderCard(cards[i],shown[i]);

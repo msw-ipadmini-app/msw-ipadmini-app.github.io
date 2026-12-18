@@ -26,12 +26,15 @@
       '#patientDrugResults .ux53CandidateRow>.patient-med-hit{min-width:0;cursor:pointer;border:0;padding:6px 2px;}', 
       '#patientDrugResults .ux53CandidateRow>.patient-med-hit:focus-visible{outline:2px solid #178c81;outline-offset:2px;border-radius:6px;}', 
       '#modal #patientDrugResults .ux53CandidateInfo{display:grid;grid-template-columns:minmax(100px, 1fr) minmax(0, 2fr);align-items:start;gap:12px;width:100%;}', 
-      '#modal #patientDrugResults .ux53CandidateInfo>strong{font-size:20px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;}', 
-      '#modal #patientDrugResults .ux53CandidateDetails{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 12px;min-width:0;font-size:13px;line-height:1.4;}', 
-      '#modal #patientDrugResults .ux53PricePair{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;}', 
+      '#modal #patientDrugResults .ux53CandidateName{display:grid;gap:3px;min-width:0;}', 
+      '#modal #patientDrugResults .ux53CandidateName>strong{font-size:20px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;}', 
+      '#modal #patientDrugResults .ux53Classification{font-size:13px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere;}', 
+      '#modal #patientDrugResults .ux53CandidateDetails{display:grid;gap:4px;min-width:0;font-size:13px;line-height:1.4;}', 
+      '#modal #patientDrugResults .ux53PriceList{display:flex;flex-wrap:wrap;gap:4px 12px;min-width:0;}', 
+      '#modal #patientDrugResults .ux53PricePair{display:flex;flex-wrap:wrap;gap:3px 6px;min-width:0;overflow-wrap:anywhere;}', 
       '#modal #patientDrugResults .ux53Strength{font-weight:600;}', 
       '#modal #patientDrugResults .ux53Price{color:var(--muted);}', 
-      '#modal #patientDrugResults .ux53Effect{flex:1 1 120px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;}', 
+      '#modal #patientDrugResults .ux53Effect{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;}', 
       '@media(max-width:600px){#modal #patientDrugResults .ux53CandidateInfo{grid-template-columns:minmax(0,1fr);gap:5px;}}',
       '#patientDrugResults .ux53HiddenChoice{display:none!important;}', 
       '#patientDrugResults .ux53EditActions{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:98px;min-width:98px;}', 
@@ -49,6 +52,9 @@
     const price=window.RX045.pricesFor(master,kind,brandIndex);
     const details=document.createElement('div');
     details.className='ux53CandidateDetails';
+    const prices=document.createElement('div');
+    prices.className='ux53PriceList';
+    details.append(prices);
     if(price?.displayRows?.length){
       for(const item of price.displayRows){
         const pair=document.createElement('div');
@@ -60,28 +66,32 @@
         value.className='ux53Price';
         value.textContent=item.price?item.price+'円':'薬価未入力';
         pair.append(strength,value);
-        details.append(pair);
+        prices.append(pair);
       }
     }else{
       const fallback=document.createElement('span');
       fallback.className='ux53Price';
       fallback.textContent=price?.preview||'規格・薬価未登録';
-      details.append(fallback);
+      prices.append(fallback);
     }
-    // The master group already supplies the effect on the originator row.
-    // Keep each generic's own strength and price even when they differ.
-    if(kind==='original'){
-      const effect=typeof medEffectAndGenerics==='function'
-        ?medEffectAndGenerics(master).effect:String(master['薬効']||'').trim();
-      if(effect){
-        const node=document.createElement('span');
-        node.className='ux53Effect';
-        node.textContent=effect;
-        details.append(node);
-      }
-    }
+    // Both brand types show the classification and effect recorded in
+    // their existing master group, not independently verified indications.
+    // Strength and price remain specific to the selected brand.
+    const classification=String(master['医薬品分類']||'').trim();
+    const effect=typeof medEffectAndGenerics==='function'
+      ?medEffectAndGenerics(master).effect:String(master['薬効']||'').trim();
+    const node=document.createElement('span');
+    node.className='ux53Effect';
+    node.textContent=effect||'薬効未登録';
+    details.append(node);
     info.classList.add('ux53CandidateInfo');
-    info.replaceChildren(title,details);
+    const nameCol=document.createElement('div');
+    nameCol.className='ux53CandidateName';
+    const category=document.createElement('span');
+    category.className='ux53Classification';
+    category.textContent=classification||'分類未登録';
+    nameCol.append(title,category);
+    info.replaceChildren(nameCol,details);
   }
   function decorateResults(){
     if(!key||!state||!selectedPatient||activeTab!=='medications')return;
@@ -176,7 +186,7 @@
       if(!masterName)return;
       input.value=masterName;
       if(typeof drawDrugs==='function')drawDrugs();
-      const q=masterName.toLowerCase();
+      const q=rx038MasterSearchNormalize(masterName);
       const visible=(state.drugs||[]).map((drug,i)=>({drug,i}))
         .filter(({drug})=>!q||rx038MasterSearchText(drug).includes(q)).slice(0,100);
       const position=visible.findIndex(row=>row.i===index&&row.drug===master);
