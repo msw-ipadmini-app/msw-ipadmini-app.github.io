@@ -24,7 +24,7 @@
   document.head.appendChild(s);
  }
  function visible(){
-  const q=(document.querySelector('#dq')?.value||'').toLowerCase().trim();
+  const q=rx038MasterSearchNormalize(document.querySelector('#dq')?.value);
   return (state?.drugs||[]).filter(d=>!q||rx038MasterSearchText(d).includes(q)).slice(0,100);
  }
  function decorate(){
