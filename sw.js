@@ -4,8 +4,10 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261222-ux54-round-date-v1';
+const CACHE=CACHE_PREFIX+'20261222-ux55-journal-discharge-fix01';
 const ASSETS=[
+  './ux55-journal-discharge-search.js?v=ux55-20261222-fix01',
+  './ux55-journal-discharge-search.css?v=ux55-20261222-fix01',
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
   './styles.css?v=jp01-rx046-kana01-20261029',

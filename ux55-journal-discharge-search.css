@@ -1,0 +1,9 @@
+/* UX55: compact journal search independent of patient list layout. */
+.ux55-discharge-search .ux55-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.ux55-discharge-search .ux55-search-row>*{min-width:0;width:100%;margin:0;box-sizing:border-box}
+.ux55-discharge-search .ux55-results:not(:empty){display:grid;gap:4px;margin-top:8px}
+.ux55-discharge-search .ux55-result{display:grid;grid-template-columns:minmax(70px,.8fr) minmax(0,1.6fr) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:44px;width:100%;text-align:left;background:#f3f9f8;border:1px solid #c6deda;border-radius:8px;color:#153b3a;padding:7px 10px;font:inherit;cursor:pointer;box-sizing:border-box}
+.ux55-discharge-search .ux55-result strong,.ux55-discharge-search .ux55-doctor{overflow-wrap:anywhere}
+.ux55-discharge-search .ux55-bed,.ux55-discharge-search .ux55-doctor,.ux55-discharge-search .ux55-action{font-size:13px}
+.ux55-discharge-search .ux55-action{white-space:nowrap;color:#0c746e;font-weight:700}
+@media(max-width:600px){.ux55-discharge-search .ux55-result{gap:5px;grid-template-columns:minmax(54px,.8fr) minmax(0,1.4fr) minmax(0,1fr) auto}}
