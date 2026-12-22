@@ -80,10 +80,10 @@ function compactGroups(groups){
  for(const group of cards){
   const patientButton=group.querySelector(':scope > .ux27-patient');
   const entries=Array.from(group.querySelectorAll(':scope > .ux27-entry'));
-  if(!patientButton||!entries.length)continue;
+  if(!patientButton)continue;
   const latest=entries[entries.length-1];
-  const content=latest.querySelector(':scope > div');
-  if(!content)continue;
+  const content=latest?.querySelector(':scope > div');
+  if(!content&&!group.classList.contains('ux54-round-group'))continue;
   group.classList.add('ux43-collapsible');
   // Use CSS visual order, not DOM order: UX37 pairs notes and entries by DOM index.
   entries.forEach((entry,i)=>{
@@ -97,9 +97,11 @@ function compactGroups(groups){
    preview.setAttribute('aria-label','最新の回診メモ');
    patientButton.insertAdjacentElement('afterend',preview);
   }
-  const latestText=String(content.textContent||'');
+  const latestText=content?String(content.textContent||''):'未入力';
+  preview.classList.toggle('ux54-empty-memo',!content);
   if(preview.textContent!==latestText)preview.textContent=latestText;
   preview.title=latestText;
+  if(!entries.length)continue;
   let toggle=group.querySelector(':scope > .ux43-expand');
   if(!toggle){
    toggle=document.createElement('button');

@@ -6,7 +6,7 @@
 'use strict';
 if(window.__MSW_UX37_PRINT__||!window.UX27Host)return;
 window.__MSW_UX37_PRINT__=true;
-const host=window.UX27Host, TYPE='回診メモ';
+const host=window.UX27Host,round=window.UX54Round, TYPE='回診メモ';
 let overlay=null,printTicket=0,editor=null,editBusy=false;
 const $=id=>document.getElementById(id);
 function dayOf(iso){
@@ -49,8 +49,8 @@ function grouped(day){
  if(!active())return [];
  const rows=host.activePatients().map(patient=>{
   const notes=(Array.isArray(patient.notes)?patient.notes:[])
-   .filter(note=>note&&note.type===TYPE&&typeof note.text==='string'&&note.text.trim()&&dayOf(note.at)===day)
-   .sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+   .filter(note=>note&&note.type===TYPE&&typeof note.text==='string'&&note.text.trim()&&Number.isFinite(Date.parse(note.at||''))&&round.dateOf(note)===day)
+   .sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));
   return {patient,notes};
  }).filter(row=>row.notes.length);
  return sortPrintedGroups(rows);
@@ -94,7 +94,7 @@ function buildPaper(day,groups){
   for(const note of group.notes){
    const entry=element('div','ux37-entry');
    const stamp=new Date(note.at);
-   const time=Number.isFinite(stamp.getTime())?stamp.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'--:--';
+   const time=round.timeLabel(note);
    entry.appendChild(element('span','ux37-time',time));
    entry.appendChild(element('span','ux37-content',note.text));
    memoCell.appendChild(entry);
@@ -194,8 +194,8 @@ const MAX_NOTE_LENGTH=1500;
 function sameMemoItems(patient,day){
  return (Array.isArray(patient.notes)?patient.notes:[])
   .filter(note=>note&&note.type===TYPE&&typeof note.text==='string'&&
-    Number.isFinite(Date.parse(note.at||''))&&dayOf(note.at)===day)
-  .sort((a,b)=>String(b.at).localeCompare(String(a.at))).reverse();
+    Number.isFinite(Date.parse(note.at||''))&&round.dateOf(note)===day)
+  .sort(round.compare).reverse();
 }
 function installEditButtons(){
  if(!active())return;
@@ -239,8 +239,7 @@ function openEdit(patient,note,entry){
  const sheet=element('div','ux37-edit-sheet');
  const title=element('h2','','回診メモを編集');
  const stamp=new Date(note.at);
- const time=Number.isFinite(stamp.getTime())?
-  stamp.toLocaleString('ja-JP',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}):'日時不明';
+ const time=round.fullLabel(note);
  const desc=element('p','ux37-edit-meta',
   String(patient.data?.['ベッド番号']||'未配置')+'　'+
   String(patient.data?.['氏名']||'氏名未入力')+'　'+time);

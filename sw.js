@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261218-ux53-fix02-master-kana-v1';
+const CACHE=CACHE_PREFIX+'20261222-ux54-round-date-v1';
 const ASSETS=[
   './', './index.html',
   './pwa-updater.js?v=mvp01-sec13-20261027-journal-print-jp01',
@@ -62,7 +62,8 @@ const ASSETS=[
   './ux10-fixed-tray-drag.css?v=ux11-longpress-20261111-v1',
   './ux27-integration.css?v=ux39-ux33-layout-fix03-20261209-v1',
   './ux27-host.js?v=ux37-edit-20261207-v1',
-  './ux27-integration.js?v=ux39-onebutton-20261209-fix02-v1',
+  './ux54-round-date.js?v=ux54-20261222-v1',
+  './ux27-integration.js?v=ux54-20261222-v1',
   './ux28-bed-arrows.css?v=ux28-arrows-20261128-v2',
   './ux28-bed-arrows.js?v=ux28-arrows-20261128-v2',
   './ux29-rehab.css?v=ux31-memo-pair-20261130-v2',
@@ -81,9 +82,9 @@ const ASSETS=[
   './ux37-round-note-a4.css?v=ux37-fix01-20261207-v3',
   './ux43-round-daily-compact.css?v=ux43-fix02-narrow-name-20261214-v3',
   './ux42-latest-note-edit.css?v=ux42-inline-edit-20261214-v2',
-  './ux37-round-note-a4.js?v=ux44-room-order-20261214-v1',
-  './ux43-round-daily-compact.js?v=ux43-fix02-narrow-name-20261214-v3',
-  './ux42-latest-note-edit.js?v=ux42-fix03-tap-focus-20261214-v4',
+  './ux37-round-note-a4.js?v=ux54-20261222-v1',
+  './ux43-round-daily-compact.js?v=ux54-20261222-v1',
+  './ux42-latest-note-edit.js?v=ux54-20261222-v1',
   './ux38-patient-completeness.css?v=ux38-20261208-v1',
   './ux41-basic-input-stability.css?v=ux41-fix07-diagnosis-13px-only-20261210-v1',
   './ux41-fix12-lock-diagnosis-row.css?v=ux41-fix12-20261210-v1',
@@ -111,6 +112,7 @@ const ASSETS=[
   './rx050-master-link.js?v=ux53-master-kana-fix-20261218-v1',
   './ux53-med-search-layout.css?v=ux53-20261218-v1',
   './ux53-med-search-layout.js?v=ux53-20261218-v2',
+  './ux54-round-date.css?v=ux54-20261222-v1',
   './manifest.webmanifest', './icon.svg', './icon-apple.svg',
   './icon-192.png', './icon-512.png'
 ];

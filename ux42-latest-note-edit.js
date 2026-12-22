@@ -14,7 +14,7 @@ function secure(){return host.unlocked()&&!document.hidden;}
 function latestNote(patient){
  return (Array.isArray(patient?.notes)?patient.notes:[])
   .filter(n=>n&&n.type===TYPE&&typeof n.text==='string'&&Number.isFinite(Date.parse(n.at||'')))
-  .sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0]||null;
+  .sort(window.UX54Round.compare)[0]||null;
 }
 function el(tag,cls,value){
  const x=document.createElement(tag);
