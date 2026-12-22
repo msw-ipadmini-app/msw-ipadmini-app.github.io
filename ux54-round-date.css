@@ -1,0 +1,45 @@
+/* UX54: daily list and the existing memo label only; no other patient UI. */
+@media screen{
+ #modal #ux27Panel .ux54-patient-date{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 3px;min-width:0;}
+ #modal #ux27Panel .ux54-patient-date label{font-size:12px;line-height:1.2;margin:0;white-space:nowrap;}
+ #modal #ux27Panel #ux54PatientDate{width:140px;min-width:0;min-height:34px;height:34px;font-size:14px;margin:0;padding:3px 5px;}
+ #ux27Daily #ux54DateButton{min-height:40px;white-space:nowrap;font-size:14px}
+ #ux27Daily .ux54-mode{display:flex;gap:0;border:1px solid #9ebdc5;border-radius:7px;overflow:hidden}
+ #ux27Daily .ux54-mode button{border:0;border-radius:0;font-size:12px;min-height:40px;padding:6px 9px;white-space:nowrap}
+ #ux27Daily .ux54-mode button+button{border-left:1px solid #9ebdc5}
+ #ux27Daily .ux54-mode button[aria-pressed=true]{background:#0f766e;color:#fff}
+ #main #ux27Daily .ux27-group.ux54-round-group.ux43-collapsible{grid-template-columns:minmax(116px,25%) minmax(0,1fr) auto auto;}
+ #main #ux27Daily .ux54-round-group .ux54-add{min-height:38px;white-space:nowrap;font-size:12px;padding:5px 8px;grid-column:4;grid-row:1}
+ #main #ux27Daily .ux54-round-group .ux43-expand{grid-column:3;grid-row:1}
+ #main #ux27Daily .ux54-round-group .ux43-latest-preview{grid-column:2;grid-row:1}
+ #main #ux27Daily .ux54-round-group .ux27-patient{grid-column:1;grid-row:1}
+ #ux27Daily .ux54-empty-memo{color:#71868e!important}
+ #ux27Daily .ux54-inline-editor{grid-column:1/-1;order:9999;display:grid;gap:6px;padding:9px;border:1px solid #a5d5cc;background:#f1f9f8;border-radius:8px}
+ #ux27Daily .ux54-inline-editor label{font-size:13px;font-weight:700}
+ #ux27Daily #ux54DailyText{width:100%;min-height:76px;resize:vertical;font-size:16px}
+ #ux27Daily .ux54-inline-actions{display:flex;gap:8px;justify-content:flex-end}
+ #ux27Daily .ux54-feedback{margin:0;font-size:12px;color:#31556e}
+ #ux27Daily .ux54-feedback:empty{display:none}
+ #ux54Calendar{border:1px solid #cadcdf;border-radius:14px;padding:15px;width:min(365px,calc(100vw - 28px));max-height:calc(100vh - 24px);color:#18313a;background:#fff;box-shadow:0 14px 48px #16333b30}
+ #ux54Calendar::backdrop{background:#172e3a55}
+ #ux54Calendar .ux54-cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+ #ux54Calendar .ux54-cal-head strong{font-size:17px}
+ #ux54Calendar .ux54-cal-head button{width:44px;min-height:40px;padding:6px;font-size:18px;border:1px solid #96b9bc;border-radius:8px;background:#fff;color:#24545b}
+ #ux54Calendar .ux54-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+ #ux54Calendar .ux54-cal-grid>span{font-size:12px;color:#637981;padding:5px 0}
+ #ux54Calendar .ux54-cal-day{padding:3px;min-height:43px;border:1px solid transparent;border-radius:7px;background:#fff;color:#18313a;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+ #ux54Calendar .ux54-cal-day.has-notes{background:#d8f0e2;color:#11543d}
+ #ux54Calendar .ux54-cal-day.is-today{border-color:#0f766e}
+ #ux54Calendar .ux54-cal-day[aria-pressed=true]{background:#0f766e;color:#fff;border-color:#0f766e}
+ #ux54Calendar button:disabled{opacity:.38}
+ #ux54Calendar .ux54-cal-day i{width:5px;height:5px;border-radius:50%;background:currentColor}
+ #ux54Calendar .ux54-cal-day:not(.has-notes) i{visibility:hidden}
+ #ux54Calendar .ux54-cal-legend{font-size:12px;display:flex;align-items:center;gap:6px;color:#637981;margin:10px 0}
+ #ux54Calendar .ux54-cal-legend i{width:14px;height:14px;background:#d8f0e2;border-radius:3px}
+ #ux54Calendar .ux54-cal-footer{display:flex;justify-content:flex-end}
+}
+@media screen and (max-width:520px){
+ #main #ux27Daily .ux27-group.ux54-round-group.ux43-collapsible{grid-template-columns:minmax(100px,31%) minmax(0,1fr) auto auto;gap:4px}
+ #main #ux27Daily .ux54-round-group .ux54-add{padding:4px 5px;font-size:11px}
+ #modal #ux27Panel #ux54PatientDate{width:130px}
+}
