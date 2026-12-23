@@ -51,3 +51,32 @@
  #patientList .ux24-table{min-width:770px}
  #patientList .ux34-col-days{width:70px}
 }
+
+/* UX56: daily auto-save editor, scoped to meeting remarks only. */
+#patientList .ux56-today{background:#e9f5f1;border:1px solid #b8dcd1;border-radius:7px;padding:6px;margin-bottom:6px}
+#patientList .ux56-note-head{display:flex;gap:5px;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;font-size:12px;font-weight:700}
+#patientList .ux56-today time{color:#145c4c}
+#patientList .ux56-today textarea,#patientList .ux56-past-editor textarea{box-sizing:border-box;width:100%;min-width:0;min-height:52px;border:1px solid #aebcc7;border-radius:6px;padding:6px;font:inherit;font-size:14px;background:#fff;resize:vertical}
+#patientList .ux56-note-text{white-space:pre-wrap;overflow-wrap:anywhere;width:100%}
+#patientList .ux56-save-line{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin-top:3px}
+#patientList .ux56-status{font-size:11px;color:#286348;line-height:1.35}
+#patientList .ux56-status[data-state="pending"]{color:#77520e}
+#patientList .ux56-status[data-state="error"]{color:#ae321c}
+#patientList .ux56-past-editor{width:100%}
+#patientList .ux56-edit,#patientList .ux56-done,#patientList .ux56-retry{font-size:11px;padding:4px 8px;min-height:32px;margin:0}
+#patientList .ux56-past [hidden],#patientList .ux56-today [hidden]{display:none!important}
+
+/* UX56-FIX01: compact collapsed history; no patient data or save behavior changes. */
+#patientList .ux56-today{padding:4px 5px;margin-bottom:3px}
+#patientList .ux56-today .ux56-note-head{gap:3px;flex-wrap:wrap;margin-bottom:3px;line-height:1.2}
+#patientList .ux56-today .ux56-status{margin-left:auto;font-size:10px}
+#patientList .ux56-today .ux56-current{min-height:30px;height:30px;padding:4px 5px;line-height:18px;resize:none}
+#patientList .ux56-history-fold{margin:0;padding:0}
+#patientList .ux56-history-fold summary{cursor:pointer;color:#72501f;background:#fff7e7;border:1px solid #eddbbe;border-radius:5px;font-size:12px;line-height:18px;padding:3px 5px;overflow-wrap:anywhere}
+#patientList .ux56-history-fold[open] .ux24-history{margin-top:4px}
+
+/* UX56-FIX02: the actual historical comment is its edit target. */
+#patientList button.ux56-note-text{display:block;box-sizing:border-box;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:4px 0;cursor:pointer;min-height:26px;white-space:pre-wrap;overflow-wrap:anywhere;width:100%}
+#patientList button.ux56-note-text:focus-visible{outline:2px solid #0f766e;outline-offset:1px}
+#patientList .ux56-delete{font-size:11px;min-height:30px;padding:3px 8px;margin:0;color:#a33122;border-color:#d5a49b;background:#fff}
+.ux56-delete-busy{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(255,255,255,.94);font-weight:700;color:#145c4c;text-align:center;padding:20px}

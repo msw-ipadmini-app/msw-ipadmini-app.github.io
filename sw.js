@@ -4,7 +4,7 @@
  */
 'use strict';
 const CACHE_PREFIX='msw-mvp01-clinical-rc-';
-const CACHE=CACHE_PREFIX+'20261222-ux55-journal-discharge-fix01';
+const CACHE=CACHE_PREFIX+'20261223-ux56-meeting-autosave-fix02';
 const ASSETS=[
   './ux55-journal-discharge-search.js?v=ux55-20261222-fix01',
   './ux55-journal-discharge-search.css?v=ux55-20261222-fix01',
@@ -15,7 +15,7 @@ const ASSETS=[
   './ux47-settings-grouping.css?v=ux47-settings-20261215-v1',
   './ux48-doctor-search.css?v=ux48-20261216-v1',
   './ux47-settings-grouping.js?v=ux47-settings-20261215-v1',
-  './app.js?v=ux53-master-kana-fix-20261218-v1',
+  './app.js?v=ux56-20261223-v1',
   './rx035-addon.js?v=jp01-rx046-20261028',
   './rx036-master-editor.js?v=ux53-master-kana-fix-20261218-v1',
   './rx037-structured-editor.js?v=jp01-rx046-20261028',
@@ -56,8 +56,8 @@ const ASSETS=[
   './ux20-inline-print-return.js?v=ux20-morning-print-cssfix-20261120-v3',
   './ux20-native-share-prescription.js?v=ux20-native-share-20261120-v1',
   './ux20-direct-airprint-primary.js?v=ux20-direct-primary-20261120-v1',
-  './ux24-santherese-history.js?v=ux48-20261216-v1',
-  './ux24-santherese-history.css?v=ux34-fix01-20261204-v2',
+  './ux24-santherese-history.js?v=ux56-20261223-fix02',
+  './ux24-santherese-history.css?v=ux56-20261223-fix02',
   './ux21-screen-viewport.css?v=ux21-20261121-v1',
   './ux21-orientation-guard.js?v=ux21-20261121-v1',
   './ux17-hide-reference-panel.css?v=ux17-20261118-v1',
