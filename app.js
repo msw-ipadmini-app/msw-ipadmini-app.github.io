@@ -225,6 +225,7 @@ let dataWriteTail=Promise.resolve(), resetInProgress=false;
 // still covers the page immediately when iPadOS backgrounds Safari.
 let maintenanceAction=null,maintenanceDone=Promise.resolve(),maintenanceRelease=null;
 function maintenanceBusyReason({allowCsv=false,allowDrugCsv=false}={}){
+  if(window.UX56MeetingAutosave?.hasPending())return '検討会コメントの保存完了を確認してください。';
   if(maintenanceAction)return '別の管理処理（'+maintenanceAction+'）が進行中です。';
   if(selectedPatient)return '患者編集画面を閉じ、保存完了を確認してください。';
   if((patientCsvBusy&&!allowCsv)||(drugCsvBusy&&!allowDrugCsv)||photoImportBusy||photoRotateBusy||photoDeleteBusy||photoReorderBusy||pdfExportBusy||noteWriteBusy||taskWriteBusy||taskTogglePending.size>0)
@@ -240,7 +241,7 @@ async function beginMaintenance(name,{allowCsv=false,allowDrugCsv=false}={}){
     await dataWriteTail;
     if(!key||!state)throw new Error('ロック状態が変わりました。');
     // Guard re-entrancy even after an asynchronous write is finished.
-    if(selectedPatient||(patientCsvBusy&&!allowCsv)||(drugCsvBusy&&!allowDrugCsv)||photoImportBusy||photoRotateBusy||photoDeleteBusy||photoReorderBusy||pdfExportBusy||noteWriteBusy||taskWriteBusy||taskTogglePending.size)
+    if(window.UX56MeetingAutosave?.hasPending()||selectedPatient||(patientCsvBusy&&!allowCsv)||(drugCsvBusy&&!allowDrugCsv)||photoImportBusy||photoRotateBusy||photoDeleteBusy||photoReorderBusy||pdfExportBusy||noteWriteBusy||taskWriteBusy||taskTogglePending.size)
       throw new Error('別の操作が始まったため中止しました。');
   }catch(e){endMaintenance(name);throw e}
 }
@@ -284,7 +285,7 @@ async function init(){
     return;
   }
   await openDB();meta=await idbGet('meta');if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(()=>{});try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(e){}renderLock()}
-function renderLock(msg=''){document.getElementById('morningPrint')?.remove();const fresh=!meta;$('#app').innerHTML=`<div class="lockwrap"><div class="lockcard"><h1>MSW患者管理</h1><p style="font-weight:700">実務試用版 Ver.${APP_VERSION}</p><p>${fresh?'初回設定：この端末用の暗証を作成します。':'暗証を入力してロック解除してください。'}</p>${msg?`<div class="alert">${esc(msg)}</div>`:''}<form id="authForm" autocomplete="on"><input type="text" name="username" autocomplete="username" value="msw-local" readonly aria-label="ローカルアプリ" style="position:absolute;left:-9999px;width:1px;height:1px" /><input id="pin" name="password" type="password" inputmode="text" autocomplete="${fresh?'new-password':'current-password'}" placeholder="12文字以上・文字と数字" /><button class="btn" id="unlock" type="submit" style="width:100%">${fresh?'暗証を設定':'ロック解除'}</button></form><p class="notice">この画面は過去のテスト版と異なる専用保存領域を使います。勤務先が許可した端末のみで使用し、氏名・病名など業務に必要な情報だけ登録してください。氏名・病名は登録できますが、住所・電話番号・連絡先の専用項目は保存しません。端末内で暗号化して保存します。暗証を忘れると復旧できません。端末が対応していればiPadのパスワード自動入力を利用できます（利用可否は端末環境によります）。端末自体のパスコード・紛失対策も必ず有効にしてください。</p></div></div>`;$('#authForm').onsubmit=e=>{e.preventDefault();void (fresh?setup():unlock());};setTimeout(()=>$('#pin').focus(),80)}
+function renderLock(msg=''){window.UX56MeetingAutosave?.clearSession();document.getElementById('morningPrint')?.remove();const fresh=!meta;$('#app').innerHTML=`<div class="lockwrap"><div class="lockcard"><h1>MSW患者管理</h1><p style="font-weight:700">実務試用版 Ver.${APP_VERSION}</p><p>${fresh?'初回設定：この端末用の暗証を作成します。':'暗証を入力してロック解除してください。'}</p>${msg?`<div class="alert">${esc(msg)}</div>`:''}<form id="authForm" autocomplete="on"><input type="text" name="username" autocomplete="username" value="msw-local" readonly aria-label="ローカルアプリ" style="position:absolute;left:-9999px;width:1px;height:1px" /><input id="pin" name="password" type="password" inputmode="text" autocomplete="${fresh?'new-password':'current-password'}" placeholder="12文字以上・文字と数字" /><button class="btn" id="unlock" type="submit" style="width:100%">${fresh?'暗証を設定':'ロック解除'}</button></form><p class="notice">この画面は過去のテスト版と異なる専用保存領域を使います。勤務先が許可した端末のみで使用し、氏名・病名など業務に必要な情報だけ登録してください。氏名・病名は登録できますが、住所・電話番号・連絡先の専用項目は保存しません。端末内で暗号化して保存します。暗証を忘れると復旧できません。端末が対応していればiPadのパスワード自動入力を利用できます（利用可否は端末環境によります）。端末自体のパスコード・紛失対策も必ず有効にしてください。</p></div></div>`;$('#authForm').onsubmit=e=>{e.preventDefault();void (fresh?setup():unlock());};setTimeout(()=>$('#pin').focus(),80)}
 function strongNewPin(pin){return typeof pin==='string'&&pin.length>=12&&/[0-9]/.test(pin)&&/\p{L}/u.test(pin)}
 async function setup(){
   const pin=$('#pin').value;
@@ -359,6 +360,11 @@ async function lock(automatic=false){
         resetAutoLock();return;
       }
     }
+  }
+  // UX56: finish visible meeting comments and all coalesced encrypted writes before forgetting the key.
+  if(window.UX56MeetingAutosave&&!await window.UX56MeetingAutosave.flush()){
+    unsaved=true;
+    if(!automatic){alert('検討会コメントが未保存です。保存状態を確認してください。');resetAutoLock();return;}
   }
   await maintenanceDone; // Never forget the active encryption key mid-backup, PIN change, or restore.
   await dataWriteTail; // Give queued photo/data commits time to finish before forgetting the key.
@@ -435,7 +441,7 @@ async function applySafePwaUpdate(){
     location.reload();
   }catch(e){alert('アプリを更新できません：'+(e.message||e))}
 }
-function render(){resetAutoLock();const net=navigator.onLine?'通信あり':'通信なし';$('#app').innerHTML=`<div class="shell"><header class="topbar"><div class="brand">MSW患者管理</div><span class="pill">実務試用版 Ver.${APP_VERSION}</span><span class="pill">${net}</span>${window.MSW_PWA_UPDATE_PENDING?'<button class="pill" id="safeUpdateBtn" type="button">更新可能</button>':''}<div class="spacer"></div><button class="pill" id="lockBtn">🔒</button></header><main class="content" id="main"></main><nav class="bottomnav"><button class="navbtn ${(screen==='patients'||screen==='archive')?'active':''}" data-screen="patients"><span class="ico">🏥</span>患者</button><button class="navbtn ${screen==='journal'?'active':''}" data-screen="journal"><span class="ico">📄</span>日誌</button><button class="navbtn ${screen==='tasks'?'active':''}" data-screen="tasks"><span class="ico">✅</span>今日・要対応</button><button class="navbtn ${screen==='drugs'?'active':''}" data-screen="drugs"><span class="ico">💊</span>薬情</button><button class="navbtn ${screen==='masters'?'active':''}" data-screen="masters"><span class="ico">📋</span>マスター</button><button class="navbtn ${screen==='settings'?'active':''}" data-screen="settings"><span class="ico">⚙️</span>設定</button></nav></div>`;$('#lockBtn').onclick=()=>lock(false);if($('#safeUpdateBtn'))$('#safeUpdateBtn').onclick=applySafePwaUpdate;$$('.navbtn').forEach(b=>b.onclick=()=>{screen=b.dataset.screen;render()});({patients:renderPatients,archive:renderArchive,journal:renderJournalPreview,tasks:renderTasks,drugs:renderDrugs,masters:renderMasters,settings:renderSettings}[screen])()}
+function render(){window.UX56MeetingAutosave?.finishCompositions();resetAutoLock();const net=navigator.onLine?'通信あり':'通信なし';$('#app').innerHTML=`<div class="shell"><header class="topbar"><div class="brand">MSW患者管理</div><span class="pill">実務試用版 Ver.${APP_VERSION}</span><span class="pill">${net}</span>${window.MSW_PWA_UPDATE_PENDING?'<button class="pill" id="safeUpdateBtn" type="button">更新可能</button>':''}<div class="spacer"></div><button class="pill" id="lockBtn">🔒</button></header><main class="content" id="main"></main><nav class="bottomnav"><button class="navbtn ${(screen==='patients'||screen==='archive')?'active':''}" data-screen="patients"><span class="ico">🏥</span>患者</button><button class="navbtn ${screen==='journal'?'active':''}" data-screen="journal"><span class="ico">📄</span>日誌</button><button class="navbtn ${screen==='tasks'?'active':''}" data-screen="tasks"><span class="ico">✅</span>今日・要対応</button><button class="navbtn ${screen==='drugs'?'active':''}" data-screen="drugs"><span class="ico">💊</span>薬情</button><button class="navbtn ${screen==='masters'?'active':''}" data-screen="masters"><span class="ico">📋</span>マスター</button><button class="navbtn ${screen==='settings'?'active':''}" data-screen="settings"><span class="ico">⚙️</span>設定</button></nav></div>`;$('#lockBtn').onclick=()=>lock(false);if($('#safeUpdateBtn'))$('#safeUpdateBtn').onclick=applySafePwaUpdate;$$('.navbtn').forEach(b=>b.onclick=()=>{screen=b.dataset.screen;render()});({patients:renderPatients,archive:renderArchive,journal:renderJournalPreview,tasks:renderTasks,drugs:renderDrugs,masters:renderMasters,settings:renderSettings}[screen])()}
 function activePatients(){return state.patients.filter(p=>!p.dischargeDate)}
 function getStatus(p){return p.status||'未設定'}
 function statusTag(s){const c=s.includes('要')?'red':s.includes('決定')?'green':s.includes('施設')?'purple':s==='未設定'?'':'orange';return `<span class="tag ${c}">${esc(s)}</span>`}
